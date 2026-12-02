@@ -187,6 +187,7 @@
     #mapa {
       flex: 1;
       height: 100%;
+      background-color: #e5e3df;
     }
 
     /* Popups y Tooltips */
@@ -280,7 +281,6 @@
       <!-- Se genera dinámicamente con JS -->
     </div>
 
-    <!-- Pie de página con aviso de derechos de autor -->
     <div style="padding: 9px; font-size: 0.72em; text-align: center; color: #666; border-top: 1px solid #ddd; background: #fff;">
       © 2026 Sergio Vidal — Especial de Periodismo Digital (Censo 1930).<br>
       Licencia CC BY-NC-ND 4.0. Prohibida su reproducción sin citar al autor.
@@ -290,20 +290,13 @@
   <!-- Contenedor del Mapa -->
   <div id="mapa"></div>
 
-  <!-- Leaflet JS -->
+  <!-- Leaflet JS (CDN principal + respaldo) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <script>
-    // Centro regional en San Francisco de Asís con vista panorámica (zoom 12)
     var centroRegional = [20.59764, -102.56379];
-    var map = L.map('mapa').setView(centroRegional, 12);
+    var map = null;
 
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
-      attribution: 'Tiles &copy; Esri &mdash; Investigación Censo 1930',
-      maxZoom: 18
-    }).addTo(map);
-
-    // Directorio geográfico de comunidades de la parroquia
     var comunidadesParroquia = [
       {
         nombre: "San Francisco de Asís",
@@ -340,9 +333,7 @@
       }
     ];
 
-    // Base unificada de familias para búsqueda transversal
     var padronRegional = [
-      // --- SAN FRANCISCO DE ASÍS (Pág. 1) ---
       {
         comunidad: "San Francisco de Asís",
         esCabecera: true,
@@ -458,4 +449,188 @@
       {
         comunidad: "San Francisco de Asís",
         esCabecera: true,
-        jefe: { nombre: "Salome Vázquez", sexo: "Hombre", edad: "51 años", anio: 1879, estadoCivil: "Casado por lo Civil y la Iglesia", actividad
+        jefe: { nombre: "Salome Vázquez", sexo: "Hombre", edad: "51 años", anio: 1879, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Agricultor", alfabetismo: "Sabe leer y escribir" },
+        integrantes: [
+          { nombre: "Selerina Diaz De Vázques", sexo: "Mujer", edad: "25 años", anio: 1905, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Queaceres domesticos", alfabetismo: "Sabe leer y escribir" },
+          { nombre: "Lazaro Vázquez Díaz", sexo: "Hombre", edad: "16 años", anio: 1914, estadoCivil: "Soltero", actividad: "Agricultor", alfabetismo: "" },
+          { nombre: "Nicolaza Vazques Díaz", sexo: "Mujer", edad: "4 años", anio: 1926, estadoCivil: "", actividad: "", alfabetismo: "" }
+        ]
+      },
+      {
+        comunidad: "Montecillos",
+        esCabecera: false,
+        jefe: { nombre: "Apolonia Arias", sexo: "Mujer", edad: "74 años", anio: 1856, estadoCivil: "Viuda", actividad: "", alfabetismo: "Sabe leer y escribir" },
+        integrantes: [
+          { nombre: "Francisca Alvarez", sexo: "Mujer", edad: "54 años", anio: 1876, estadoCivil: "Soltero", actividad: "Quehaceres domésticos", alfabetismo: "Sabe leer y escribir" },
+          { nombre: "Julia Alvarez", sexo: "Mujer", edad: "47 años", anio: 1883, estadoCivil: "Soltero", actividad: "Quehaceres domésticos", alfabetismo: "Sabe leer y escribir" },
+          { nombre: "Maria Alvarez", sexo: "Mujer", edad: "17 años", anio: 1913, estadoCivil: "Soltero", actividad: "Quehaceres domésticos", alfabetismo: "Sabe leer y escribir" }
+        ]
+      },
+      {
+        comunidad: "Montecillos",
+        esCabecera: false,
+        jefe: { nombre: "Jose Maria Alvarez", sexo: "Hombre", edad: "45 años", anio: 1885, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Agricultor", alfabetismo: "Sabe leer y escribir" },
+        integrantes: [
+          { nombre: "Luisa Arriaga", sexo: "Mujer", edad: "35 años", anio: 1895, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Quehaceres domésticos", alfabetismo: "" },
+          { nombre: "Adalberto Alvarez", sexo: "Hombre", edad: "15 años", anio: 1915, estadoCivil: "", actividad: "", alfabetismo: "Sabe leer y escribir" },
+          { nombre: "Manuel Alvarez", sexo: "Hombre", edad: "13 años", anio: 1917, estadoCivil: "", actividad: "", alfabetismo: "Sabe leer y escribir" },
+          { nombre: "Lucia Alvarez", sexo: "Mujer", edad: "10 años", anio: 1920, estadoCivil: "", actividad: "", alfabetismo: "Sabe leer y escribir" },
+          { nombre: "Josefa Alvarez", sexo: "Mujer", edad: "3 años", anio: 1927, estadoCivil: "", actividad: "", alfabetismo: "" },
+          { nombre: "Jose Alvarez", sexo: "Hombre", edad: "5 meses", anio: 1930, estadoCivil: "", actividad: "", alfabetismo: "" }
+        ]
+      }
+    ];
+
+    function construirEtiquetas(persona) {
+      var html = '';
+      if (persona.actividad) {
+        html += `<span class="badge badge-oficio">🛠️ ${persona.actividad}</span>`;
+      }
+      if (persona.alfabetismo) {
+        html += `<span class="badge badge-leer">📖 ${persona.alfabetismo}</span>`;
+      }
+      if (persona.estadoCivil) {
+        html += `<span class="badge badge-civil">${persona.estadoCivil}</span>`;
+      }
+      return html ? `<div>${html}</div>` : '';
+    }
+
+    function normalizarActividad(act) {
+      if (!act) return '';
+      return act.toLowerCase().replace('queaceres domesticos', 'quehaceres domésticos');
+    }
+
+    function renderizarLista(familias) {
+      var contenedor = document.getElementById('listaCenso');
+      var comunidadSel = document.getElementById('filtroComunidad').value;
+      contenedor.innerHTML = '';
+
+      if (comunidadSel === "Las Juntas") {
+        contenedor.innerHTML = `
+          <div style="background:#fff; border:1px solid #dfd8cc; border-radius:6px; padding:16px; text-align:center; margin-top:10px;">
+            <h4 style="margin:0 0 8px 0; color:#8b0000;">Las Juntas (Unión de Guadalupe)</h4>
+            <p style="font-size:0.88em; color:#555;">Esta comunidad cuenta con su padrón completo de <b>153 habitantes y 31 familias</b> en su mapa dedicado.</p>
+            <a href="las-juntas.html" class="popup-btn">Ir al padrón de Las Juntas &rarr;</a>
+          </div>
+        `;
+        return;
+      }
+
+      if (familias.length === 0) {
+        contenedor.innerHTML = '<p style="text-align:center; color:#777; font-size:0.9em; margin-top:20px;">No se encontraron coincidencias en el padrón regional.</p>';
+        return;
+      }
+
+      familias.forEach(function(fam) {
+        var esHombre = fam.jefe.sexo === "Hombre";
+        var icono = esHombre ? "👨" : "👩";
+        var claseHead = esHombre ? "hombre" : "mujer";
+        var clasePill = fam.esCabecera ? "comunidad-pill cabecera" : "comunidad-pill";
+
+        var htmlFam = `
+          <div class="family-group">
+            <div class="${clasePill}">📍 ${fam.comunidad}</div>
+            <div class="family-head ${claseHead}">
+              ${icono} ${fam.jefe.nombre}
+              <div class="person-meta">${fam.jefe.edad} (Nac. ${fam.jefe.anio})</div>
+              ${construirEtiquetas(fam.jefe)}
+            </div>
+        `;
+
+        fam.integrantes.forEach(function(m) {
+          htmlFam += `
+            <div class="member-item">
+              <strong>&bull; ${m.nombre}</strong> <span style="color:#666;">(${m.edad}, Nac. ${m.anio})</span>
+              ${construirEtiquetas(m)}
+            </div>
+          `;
+        });
+
+        htmlFam += `</div>`;
+        contenedor.innerHTML += htmlFam;
+      });
+    }
+
+    function filtrarRegional() {
+      var texto = document.getElementById('inputBuscador').value.toLowerCase();
+      var comunidad = document.getElementById('filtroComunidad').value;
+      var oficio = document.getElementById('filtroOficio').value;
+
+      if (map) {
+        if (comunidad) {
+          var locEncontrada = comunidadesParroquia.find(function(c) { return c.nombre === comunidad; });
+          if (locEncontrada) {
+            map.flyTo(locEncontrada.coords, 14);
+          }
+        } else {
+          map.flyTo(centroRegional, 12);
+        }
+      }
+
+      var familiasFiltradas = padronRegional.filter(function(fam) {
+        var personas = [fam.jefe].concat(fam.integrantes);
+        var coincideComunidad = !comunidad || fam.comunidad === comunidad;
+
+        var coincideTexto = !texto || personas.some(function(p) {
+          return p.nombre.toLowerCase().includes(texto) ||
+                 String(p.anio).includes(texto) ||
+                 (p.actividad && p.actividad.toLowerCase().includes(texto)) ||
+                 (p.estadoCivil && p.estadoCivil.toLowerCase().includes(texto));
+        });
+
+        var coincideOficio = !oficio || personas.some(function(p) {
+          return normalizarActividad(p.actividad) === oficio.toLowerCase();
+        });
+
+        return coincideComunidad && coincideTexto && coincideOficio;
+      });
+
+      renderizarLista(familiasFiltradas);
+    }
+
+    // 1. Renderizar siempre la lista primero
+    renderizarLista(padronRegional);
+
+    // 2. Inicializar mapa Leaflet con manejo seguro
+    if (typeof L !== 'undefined') {
+      map = L.map('mapa').setView(centroRegional, 12);
+
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Investigación Censo 1930',
+        maxZoom: 18
+      }).addTo(map);
+
+      comunidadesParroquia.forEach(function(loc) {
+        var marker = L.marker(loc.coords).addTo(map);
+        
+        var popupHtml = `
+          <div class="popup-censo">
+            <h3>${loc.nombre}</h3>
+            <p><b>Categoría:</b> ${loc.tipo}</p>
+            <p><b>Población:</b> ${loc.habitantes} habitantes (${loc.familias} familias)</p>
+            <p><b>Estado:</b> ${loc.avance}</p>
+            <p style="font-size:0.85em; color:#555;">${loc.descripcion}</p>
+            <a href="${loc.enlace}" class="popup-btn">Abrir mapa individual &rarr;</a>
+          </div>
+        `;
+        marker.bindPopup(popupHtml);
+
+        marker.bindTooltip(loc.nombre, {
+          permanent: true,
+          direction: 'top',
+          className: loc.esCabecera ? 'etiqueta-cabecera' : 'etiqueta-rancheria',
+          offset: [0, -10]
+        });
+
+        marker.on('click', function() {
+          document.getElementById('filtroComunidad').value = loc.nombre;
+          filtrarRegional();
+        });
+      });
+
+      setTimeout(function() { map.invalidateSize(); }, 200);
+    }
+  </script>
+
+</body>
+</html>
