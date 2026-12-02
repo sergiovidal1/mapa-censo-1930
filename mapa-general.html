@@ -23,7 +23,7 @@
 
     /* Panel Lateral (Sidebar) */
     #sidebar {
-      width: 410px;
+      width: 420px;
       background-color: #f8f9fa;
       border-right: 1px solid #dee2e6;
       display: flex;
@@ -103,6 +103,28 @@
       display: flex;
       gap: 6px;
     }
+    .result-banner {
+      background-color: #fdfbf7;
+      border-bottom: 1px solid #e5dec9;
+      padding: 6px 15px;
+      font-size: 0.78em;
+      color: #4a3f35;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-clear {
+      background: none;
+      border: none;
+      color: #8b0000;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.95em;
+      padding: 0;
+    }
+    .btn-clear:hover {
+      text-decoration: underline;
+    }
     .list-container {
       flex: 1;
       overflow-y: auto;
@@ -156,6 +178,28 @@
     }
     .member-item:last-child {
       border-bottom: none;
+    }
+
+    /* Tarjeta de directorio individual por oficio */
+    .person-card {
+      background-color: white;
+      border: 1px solid #dfd8cc;
+      border-left: 4px solid #2c3e50;
+      border-radius: 6px;
+      margin-bottom: 9px;
+      padding: 9px 12px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .person-card-name {
+      font-weight: bold;
+      font-size: 0.92em;
+      color: #1f1a17;
+      margin-bottom: 2px;
+    }
+    .person-card-sub {
+      font-size: 0.78em;
+      color: #555;
+      margin-bottom: 4px;
     }
 
     /* Etiquetas históricas */
@@ -243,15 +287,15 @@
     
     <div class="stats-container">
       <div class="stat-box">
-        <div class="stat-number" id="statLocalidades">3</div>
+        <div class="stat-number" id="statLocalidades">4</div>
         <div class="stat-label">Localidades</div>
       </div>
       <div class="stat-box">
-        <div class="stat-number" id="statHabitantes">214</div>
+        <div class="stat-number" id="statHabitantes">383</div>
         <div class="stat-label">Habitantes</div>
       </div>
       <div class="stat-box">
-        <div class="stat-number" id="statFamilias">45</div>
+        <div class="stat-number" id="statFamilias">80</div>
         <div class="stat-label">Familias</div>
       </div>
     </div>
@@ -260,21 +304,27 @@
       <input type="text" id="inputBuscador" placeholder="Buscar apellido, nombre, año o estado civil..." onkeyup="filtrarRegional()">
       <div class="filter-row">
         <select id="filtroComunidad" onchange="filtrarRegional()">
-          <option value="">Todas las localidades (3)</option>
+          <option value="">Todas las localidades (4)</option>
           <option value="San Francisco de Asís">San Francisco de Asís (Cabecera)</option>
-          <option value="Montecillos">Montecillos</option>
+          <option value="Los Adobes">Los Adobes (169 hab.)</option>
+          <option value="Montecillos">Montecillos (11 hab.)</option>
           <option value="Las Juntas">Las Juntas (solo marcador)</option>
         </select>
         <select id="filtroOficio" onchange="filtrarRegional()">
-          <option value="">Todos los oficios</option>
-          <option value="Agricultor">Agricultor</option>
-          <option value="Carbonero">Carbonero</option>
-          <option value="Carpintero">Carpintero</option>
-          <option value="Jornalero de campo">Jornalero de campo</option>
-          <option value="Quehaceres domésticos">Quehaceres domésticos</option>
-          <option value="Escolar">Escolar</option>
+          <option value="">Vista por familias (Todos los oficios)</option>
+          <option value="Jornalero de campo">🛠️ Jornalero de campo (64)</option>
+          <option value="Quehaceres domésticos">🛠️ Quehaceres domésticos (79)</option>
+          <option value="Escolar">🛠️ Escolar (7)</option>
+          <option value="Agricultor">🛠️ Agricultor (6)</option>
+          <option value="Carbonero">🛠️ Carbonero (4)</option>
+          <option value="Carpintero">🛠️ Carpintero (3)</option>
         </select>
       </div>
+    </div>
+
+    <div class="result-banner" id="resultBanner">
+      <span id="resultCount">Mostrando 49 familias capturadas</span>
+      <button class="btn-clear" id="btnLimpiar" style="display:none;" onclick="limpiarFiltros()">Limpiar filtros</button>
     </div>
 
     <div class="list-container" id="listaCenso">
@@ -290,11 +340,11 @@
   <!-- Contenedor del Mapa -->
   <div id="mapa"></div>
 
-  <!-- Leaflet JS (CDN principal + respaldo) -->
+  <!-- Leaflet JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <script>
-    var centroRegional = [20.59764, -102.56379];
+    var centroRegional = [20.61800, -102.51000];
     var map = null;
 
     var comunidadesParroquia = [
@@ -308,6 +358,17 @@
         avance: "Pág. 1 de 15",
         enlace: "san-francisco.html",
         descripcion: "Núcleo parroquial. Primeras 12 familias capturadas con oficios, año de nacimiento y alfabetismo."
+      },
+      {
+        nombre: "Los Adobes",
+        tipo: "Ranchería",
+        esCabecera: false,
+        coords: [20.66952, -102.49031],
+        habitantes: 169,
+        familias: 35,
+        avance: "Censo completo (35% alfabetismo)",
+        enlace: "los-adobes.html",
+        descripcion: "Comunidad agrícola con 58 jornaleros de campo, 1 carpintero y 4 hogares con jefatura femenina."
       },
       {
         nombre: "Montecillos",
@@ -334,152 +395,2368 @@
     ];
 
     var padronRegional = [
+  {
+    "comunidad": "San Francisco de Asís",
+    "esCabecera": true,
+    "jefe": {
+      "nombre": "Sabino Flores",
+      "sexo": "Hombre",
+      "edad": "30 años",
+      "anio": 1900,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Carpintero",
+      "alfabetismo": "Solo sabe leer"
+    },
+    "integrantes": [
       {
-        comunidad: "San Francisco de Asís",
-        esCabecera: true,
-        jefe: { nombre: "Sabino Flores", sexo: "Hombre", edad: "30 años", anio: 1900, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Carpintero", alfabetismo: "Solo sabe leer" },
-        integrantes: [
-          { nombre: "Crus Diaz De Flores", sexo: "Mujer", edad: "20 años", anio: 1910, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Queaceres domesticos", alfabetismo: "" }
-        ]
-      },
-      {
-        comunidad: "San Francisco de Asís",
-        esCabecera: true,
-        jefe: { nombre: "Guadalupe Arámbula", sexo: "Hombre", edad: "32 años", anio: 1898, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Jornalero de campo", alfabetismo: "Sabe leer y escribir" },
-        integrantes: [
-          { nombre: "Angela Mendéz De Arámbula", sexo: "Mujer", edad: "26 años", anio: 1904, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Queaceres domesticos", alfabetismo: "" },
-          { nombre: "Enrique Arámbula Méndez", sexo: "Hombre", edad: "9 años", anio: 1921, estadoCivil: "", actividad: "Escolar", alfabetismo: "" },
-          { nombre: "Juan Arámbula Méndez", sexo: "Hombre", edad: "6 años", anio: 1924, estadoCivil: "", actividad: "Escolar", alfabetismo: "" },
-          { nombre: "David Arambula Méndez", sexo: "Hombre", edad: "4 años", anio: 1926, estadoCivil: "", actividad: "", alfabetismo: "" },
-          { nombre: "Cristina Arámbula Méndez", sexo: "Mujer", edad: "Menor de 1 año", anio: 1930, estadoCivil: "", actividad: "", alfabetismo: "" }
-        ]
-      },
-      {
-        comunidad: "San Francisco de Asís",
-        esCabecera: true,
-        jefe: { nombre: "José María Camacho", sexo: "Hombre", edad: "56 años", anio: 1874, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Jornalero de campo", alfabetismo: "Solo sabe leer" },
-        integrantes: [
-          { nombre: "Felicitas Barba De Camacho", sexo: "Mujer", edad: "56 años", anio: 1874, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Queaceres domesticos", alfabetismo: "" }
-        ]
-      },
-      {
-        comunidad: "San Francisco de Asís",
-        esCabecera: true,
-        jefe: { nombre: "Lucas Hernández", sexo: "Hombre", edad: "39 años", anio: 1891, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Carbonero", alfabetismo: "" },
-        integrantes: [
-          { nombre: "MA Cruz De Hernández", sexo: "Mujer", edad: "29 años", anio: 1901, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Queaceres domesticos", alfabetismo: "" },
-          { nombre: "Margarita Hernández Cruz", sexo: "Mujer", edad: "14 años", anio: 1916, estadoCivil: "Soltero", actividad: "Queaceres domesticos", alfabetismo: "" },
-          { nombre: "José Hernández De Cruz", sexo: "Hombre", edad: "12 años", anio: 1918, estadoCivil: "Soltero", actividad: "Carbonero", alfabetismo: "" }
-        ]
-      },
-      {
-        comunidad: "San Francisco de Asís",
-        esCabecera: true,
-        jefe: { nombre: "Santiago Cruz", sexo: "Hombre", edad: "55 años", anio: 1875, estadoCivil: "Viudo", actividad: "Jornalero de campo", alfabetismo: "" },
-        integrantes: [
-          { nombre: "Juana Cruz", sexo: "Mujer", edad: "16 años", anio: 1914, estadoCivil: "Soltero", actividad: "Queaceres domesticos", alfabetismo: "" }
-        ]
-      },
-      {
-        comunidad: "San Francisco de Asís",
-        esCabecera: true,
-        jefe: { nombre: "Gregorio Hernández", sexo: "Hombre", edad: "24 años", anio: 1906, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Carbonero", alfabetismo: "" },
-        integrantes: [
-          { nombre: "Candelaria Hernández De Hernández", sexo: "Mujer", edad: "23 años", anio: 1907, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Queaceres domesticos", alfabetismo: "" },
-          { nombre: "Pablo Hernández Hernández", sexo: "Hombre", edad: "2 años", anio: 1928, estadoCivil: "", actividad: "", alfabetismo: "" },
-          { nombre: "Teodoro Hernández Hernández", sexo: "Hombre", edad: "Menor de 1 año", anio: 1930, estadoCivil: "", actividad: "", alfabetismo: "" }
-        ]
-      },
-      {
-        comunidad: "San Francisco de Asís",
-        esCabecera: true,
-        jefe: { nombre: "Sibriano Hernández", sexo: "Hombre", edad: "36 años", anio: 1894, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Carbonero", alfabetismo: "" },
-        integrantes: [
-          { nombre: "Cesilia Hernández De Hernández", sexo: "Mujer", edad: "30 años", anio: 1900, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Queaceres domesticos", alfabetismo: "" }
-        ]
-      },
-      {
-        comunidad: "San Francisco de Asís",
-        esCabecera: true,
-        jefe: { nombre: "Margarito González", sexo: "Hombre", edad: "47 años", anio: 1883, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Jornalero de campo", alfabetismo: "Sabe leer y escribir" },
-        integrantes: [
-          { nombre: "Emilia Gutierrez De González", sexo: "Mujer", edad: "36 años", anio: 1894, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Queaceres domesticos", alfabetismo: "" },
-          { nombre: "Cristina González Gutierrez", sexo: "Mujer", edad: "18 años", anio: 1912, estadoCivil: "Soltero", actividad: "Queaceres domesticos", alfabetismo: "Sabe leer y escribir" },
-          { nombre: "Refugio Gonsález Gutierrez", sexo: "Hombre", edad: "17 años", anio: 1913, estadoCivil: "Soltero", actividad: "Jornalero de campo", alfabetismo: "Sabe leer y escribir" },
-          { nombre: "Soledad González Gutierrez", sexo: "Mujer", edad: "15 años", anio: 1915, estadoCivil: "Soltero", actividad: "Escolar", alfabetismo: "Sabe leer y escribir" },
-          { nombre: "Guadalupe González Gutierrez", sexo: "Mujer", edad: "12 años", anio: 1918, estadoCivil: "Soltero", actividad: "Escolar", alfabetismo: "Sabe leer y escribir" },
-          { nombre: "Jesús González Gutierrez", sexo: "Hombre", edad: "9 años", anio: 1921, estadoCivil: "", actividad: "", alfabetismo: "" },
-          { nombre: "Consepción González Gutierrez", sexo: "Mujer", edad: "5 años", anio: 1925, estadoCivil: "", actividad: "", alfabetismo: "" },
-          { nombre: "Paz González Gutierrez", sexo: "Mujer", edad: "2 años", anio: 1928, estadoCivil: "", actividad: "", alfabetismo: "" }
-        ]
-      },
-      {
-        comunidad: "San Francisco de Asís",
-        esCabecera: true,
-        jefe: { nombre: "José Martinez", sexo: "Hombre", edad: "37 años", anio: 1893, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Carpintero", alfabetismo: "Sabe leer y escribir" },
-        integrantes: [
-          { nombre: "Tomasa Lara De Martinez", sexo: "Mujer", edad: "29 años", anio: 1901, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Queaceres domesticos", alfabetismo: "" },
-          { nombre: "Arnulfo Martinez Lara", sexo: "Hombre", edad: "13 años", anio: 1917, estadoCivil: "Soltero", actividad: "Escolar", alfabetismo: "Sabe leer y escribir" },
-          { nombre: "Francisca Martinez Lara", sexo: "Mujer", edad: "10 años", anio: 1920, estadoCivil: "", actividad: "", alfabetismo: "" },
-          { nombre: "María Martinez Lara", sexo: "Mujer", edad: "6 años", anio: 1924, estadoCivil: "", actividad: "", alfabetismo: "" },
-          { nombre: "Juana Martinez Lara", sexo: "Mujer", edad: "3 años", anio: 1927, estadoCivil: "", actividad: "", alfabetismo: "" },
-          { nombre: "Salomé Martinez Lara", sexo: "Mujer", edad: "Menor de 1 año", anio: 1930, estadoCivil: "", actividad: "", alfabetismo: "" }
-        ]
-      },
-      {
-        comunidad: "San Francisco de Asís",
-        esCabecera: true,
-        jefe: { nombre: "Guadalupe De La Cerda", sexo: "Hombre", edad: "64 años", anio: 1866, estadoCivil: "Soltero", actividad: "Jornalero de campo", alfabetismo: "" },
-        integrantes: [
-          { nombre: "Valentina De La Cerda", sexo: "Mujer", edad: "62 años", anio: 1868, estadoCivil: "Soltero", actividad: "Queaceres domesticos", alfabetismo: "" }
-        ]
-      },
-      {
-        comunidad: "San Francisco de Asís",
-        esCabecera: true,
-        jefe: { nombre: "Modesto Hernández", sexo: "Hombre", edad: "50 años", anio: 1880, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Agricultor", alfabetismo: "Sabe leer y escribir" },
-        integrantes: [
-          { nombre: "Anita Martinez De Hernández", sexo: "Mujer", edad: "50 años", anio: 1880, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Queaceres domesticos", alfabetismo: "Sabe leer y escribir" },
-          { nombre: "Daniel Hernández Martinez", sexo: "Hombre", edad: "19 años", anio: 1911, estadoCivil: "Soltero", actividad: "Agricultor", alfabetismo: "Sabe leer y escribir" },
-          { nombre: "José Hernández Martinez", sexo: "Hombre", edad: "16 años", anio: 1914, estadoCivil: "Soltero", actividad: "Agricultor", alfabetismo: "Sabe leer y escribir" },
-          { nombre: "Guadalupe Hernández Martinez", sexo: "Mujer", edad: "13 años", anio: 1917, estadoCivil: "Soltero", actividad: "Escolar", alfabetismo: "Sabe leer y escribir" },
-          { nombre: "Francisca Hernández Martinez", sexo: "Mujer", edad: "11 años", anio: 1919, estadoCivil: "", actividad: "Escolar", alfabetismo: "Sabe leer y escribir" }
-        ]
-      },
-      {
-        comunidad: "San Francisco de Asís",
-        esCabecera: true,
-        jefe: { nombre: "Salome Vázquez", sexo: "Hombre", edad: "51 años", anio: 1879, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Agricultor", alfabetismo: "Sabe leer y escribir" },
-        integrantes: [
-          { nombre: "Selerina Diaz De Vázques", sexo: "Mujer", edad: "25 años", anio: 1905, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Queaceres domesticos", alfabetismo: "Sabe leer y escribir" },
-          { nombre: "Lazaro Vázquez Díaz", sexo: "Hombre", edad: "16 años", anio: 1914, estadoCivil: "Soltero", actividad: "Agricultor", alfabetismo: "" },
-          { nombre: "Nicolaza Vazques Díaz", sexo: "Mujer", edad: "4 años", anio: 1926, estadoCivil: "", actividad: "", alfabetismo: "" }
-        ]
-      },
-      {
-        comunidad: "Montecillos",
-        esCabecera: false,
-        jefe: { nombre: "Apolonia Arias", sexo: "Mujer", edad: "74 años", anio: 1856, estadoCivil: "Viuda", actividad: "", alfabetismo: "Sabe leer y escribir" },
-        integrantes: [
-          { nombre: "Francisca Alvarez", sexo: "Mujer", edad: "54 años", anio: 1876, estadoCivil: "Soltero", actividad: "Quehaceres domésticos", alfabetismo: "Sabe leer y escribir" },
-          { nombre: "Julia Alvarez", sexo: "Mujer", edad: "47 años", anio: 1883, estadoCivil: "Soltero", actividad: "Quehaceres domésticos", alfabetismo: "Sabe leer y escribir" },
-          { nombre: "Maria Alvarez", sexo: "Mujer", edad: "17 años", anio: 1913, estadoCivil: "Soltero", actividad: "Quehaceres domésticos", alfabetismo: "Sabe leer y escribir" }
-        ]
-      },
-      {
-        comunidad: "Montecillos",
-        esCabecera: false,
-        jefe: { nombre: "Jose Maria Alvarez", sexo: "Hombre", edad: "45 años", anio: 1885, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Agricultor", alfabetismo: "Sabe leer y escribir" },
-        integrantes: [
-          { nombre: "Luisa Arriaga", sexo: "Mujer", edad: "35 años", anio: 1895, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Quehaceres domésticos", alfabetismo: "" },
-          { nombre: "Adalberto Alvarez", sexo: "Hombre", edad: "15 años", anio: 1915, estadoCivil: "", actividad: "", alfabetismo: "Sabe leer y escribir" },
-          { nombre: "Manuel Alvarez", sexo: "Hombre", edad: "13 años", anio: 1917, estadoCivil: "", actividad: "", alfabetismo: "Sabe leer y escribir" },
-          { nombre: "Lucia Alvarez", sexo: "Mujer", edad: "10 años", anio: 1920, estadoCivil: "", actividad: "", alfabetismo: "Sabe leer y escribir" },
-          { nombre: "Josefa Alvarez", sexo: "Mujer", edad: "3 años", anio: 1927, estadoCivil: "", actividad: "", alfabetismo: "" },
-          { nombre: "Jose Alvarez", sexo: "Hombre", edad: "5 meses", anio: 1930, estadoCivil: "", actividad: "", alfabetismo: "" }
-        ]
+        "nombre": "Crus Diaz De Flores",
+        "sexo": "Mujer",
+        "edad": "20 años",
+        "anio": 1910,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
       }
-    ];
+    ]
+  },
+  {
+    "comunidad": "San Francisco de Asís",
+    "esCabecera": true,
+    "jefe": {
+      "nombre": "Guadalupe Arámbula",
+      "sexo": "Hombre",
+      "edad": "32 años",
+      "anio": 1898,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "Angela Mendéz De Arámbula",
+        "sexo": "Mujer",
+        "edad": "26 años",
+        "anio": 1904,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Enrique Arámbula Méndez",
+        "sexo": "Hombre",
+        "edad": "9 años",
+        "anio": 1921,
+        "estadoCivil": "",
+        "actividad": "Escolar",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Juan Arámbula Méndez",
+        "sexo": "Hombre",
+        "edad": "6 años",
+        "anio": 1924,
+        "estadoCivil": "",
+        "actividad": "Escolar",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "David Arambula Méndez",
+        "sexo": "Hombre",
+        "edad": "4 años",
+        "anio": 1926,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Cristina Arámbula Méndez",
+        "sexo": "Mujer",
+        "edad": "Menor de 1 año",
+        "anio": 1930,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "San Francisco de Asís",
+    "esCabecera": true,
+    "jefe": {
+      "nombre": "José María Camacho",
+      "sexo": "Hombre",
+      "edad": "56 años",
+      "anio": 1874,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": "Solo sabe leer"
+    },
+    "integrantes": [
+      {
+        "nombre": "Felicitas Barba De Camacho",
+        "sexo": "Mujer",
+        "edad": "56 años",
+        "anio": 1874,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "San Francisco de Asís",
+    "esCabecera": true,
+    "jefe": {
+      "nombre": "Lucas Hernández",
+      "sexo": "Hombre",
+      "edad": "39 años",
+      "anio": 1891,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Carbonero",
+      "alfabetismo": ""
+    },
+    "integrantes": [
+      {
+        "nombre": "MA Cruz De Hernández",
+        "sexo": "Mujer",
+        "edad": "29 años",
+        "anio": 1901,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Margarita Hernández Cruz",
+        "sexo": "Mujer",
+        "edad": "14 años",
+        "anio": 1916,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "José Hernández De Cruz",
+        "sexo": "Hombre",
+        "edad": "12 años",
+        "anio": 1918,
+        "estadoCivil": "Soltero",
+        "actividad": "Carbonero",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "San Francisco de Asís",
+    "esCabecera": true,
+    "jefe": {
+      "nombre": "Santiago Cruz",
+      "sexo": "Hombre",
+      "edad": "55 años",
+      "anio": 1875,
+      "estadoCivil": "Viudo",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": ""
+    },
+    "integrantes": [
+      {
+        "nombre": "Juana Cruz",
+        "sexo": "Mujer",
+        "edad": "16 años",
+        "anio": 1914,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "San Francisco de Asís",
+    "esCabecera": true,
+    "jefe": {
+      "nombre": "Gregorio Hernández",
+      "sexo": "Hombre",
+      "edad": "24 años",
+      "anio": 1906,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Carbonero",
+      "alfabetismo": ""
+    },
+    "integrantes": [
+      {
+        "nombre": "Candelaria Hernández De Hernández",
+        "sexo": "Mujer",
+        "edad": "23 años",
+        "anio": 1907,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Pablo Hernández Hernández",
+        "sexo": "Hombre",
+        "edad": "2 años",
+        "anio": 1928,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Teodoro Hernández Hernández",
+        "sexo": "Hombre",
+        "edad": "Menor de 1 año",
+        "anio": 1930,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "San Francisco de Asís",
+    "esCabecera": true,
+    "jefe": {
+      "nombre": "Sibriano Hernández",
+      "sexo": "Hombre",
+      "edad": "36 años",
+      "anio": 1894,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Carbonero",
+      "alfabetismo": ""
+    },
+    "integrantes": [
+      {
+        "nombre": "Cesilia Hernández De Hernández",
+        "sexo": "Mujer",
+        "edad": "30 años",
+        "anio": 1900,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "San Francisco de Asís",
+    "esCabecera": true,
+    "jefe": {
+      "nombre": "Margarito González",
+      "sexo": "Hombre",
+      "edad": "47 años",
+      "anio": 1883,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "Emilia Gutierrez De González",
+        "sexo": "Mujer",
+        "edad": "36 años",
+        "anio": 1894,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Cristina González Gutierrez",
+        "sexo": "Mujer",
+        "edad": "18 años",
+        "anio": 1912,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Refugio Gonsález Gutierrez",
+        "sexo": "Hombre",
+        "edad": "17 años",
+        "anio": 1913,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Soledad González Gutierrez",
+        "sexo": "Mujer",
+        "edad": "15 años",
+        "anio": 1915,
+        "estadoCivil": "Soltero",
+        "actividad": "Escolar",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Guadalupe González Gutierrez",
+        "sexo": "Mujer",
+        "edad": "12 años",
+        "anio": 1918,
+        "estadoCivil": "Soltero",
+        "actividad": "Escolar",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Jesús González Gutierrez",
+        "sexo": "Hombre",
+        "edad": "9 años",
+        "anio": 1921,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Consepción González Gutierrez",
+        "sexo": "Mujer",
+        "edad": "5 años",
+        "anio": 1925,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Paz González Gutierrez",
+        "sexo": "Mujer",
+        "edad": "2 años",
+        "anio": 1928,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "San Francisco de Asís",
+    "esCabecera": true,
+    "jefe": {
+      "nombre": "José Martinez",
+      "sexo": "Hombre",
+      "edad": "37 años",
+      "anio": 1893,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Carpintero",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "Tomasa Lara De Martinez",
+        "sexo": "Mujer",
+        "edad": "29 años",
+        "anio": 1901,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Arnulfo Martinez Lara",
+        "sexo": "Hombre",
+        "edad": "13 años",
+        "anio": 1917,
+        "estadoCivil": "Soltero",
+        "actividad": "Escolar",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Francisca Martinez Lara",
+        "sexo": "Mujer",
+        "edad": "10 años",
+        "anio": 1920,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "María Martinez Lara",
+        "sexo": "Mujer",
+        "edad": "6 años",
+        "anio": 1924,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Juana Martinez Lara",
+        "sexo": "Mujer",
+        "edad": "3 años",
+        "anio": 1927,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Salomé Martinez Lara",
+        "sexo": "Mujer",
+        "edad": "Menor de 1 año",
+        "anio": 1930,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "San Francisco de Asís",
+    "esCabecera": true,
+    "jefe": {
+      "nombre": "Guadalupe De La Cerda",
+      "sexo": "Hombre",
+      "edad": "64 años",
+      "anio": 1866,
+      "estadoCivil": "Soltero",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": ""
+    },
+    "integrantes": [
+      {
+        "nombre": "Valentina De La Cerda",
+        "sexo": "Mujer",
+        "edad": "62 años",
+        "anio": 1868,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "San Francisco de Asís",
+    "esCabecera": true,
+    "jefe": {
+      "nombre": "Modesto Hernández",
+      "sexo": "Hombre",
+      "edad": "50 años",
+      "anio": 1880,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Agricultor",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "Anita Martinez De Hernández",
+        "sexo": "Mujer",
+        "edad": "50 años",
+        "anio": 1880,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Daniel Hernández Martinez",
+        "sexo": "Hombre",
+        "edad": "19 años",
+        "anio": 1911,
+        "estadoCivil": "Soltero",
+        "actividad": "Agricultor",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "José Hernández Martinez",
+        "sexo": "Hombre",
+        "edad": "16 años",
+        "anio": 1914,
+        "estadoCivil": "Soltero",
+        "actividad": "Agricultor",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Guadalupe Hernández Martinez",
+        "sexo": "Mujer",
+        "edad": "13 años",
+        "anio": 1917,
+        "estadoCivil": "Soltero",
+        "actividad": "Escolar",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Francisca Hernández Martinez",
+        "sexo": "Mujer",
+        "edad": "11 años",
+        "anio": 1919,
+        "estadoCivil": "",
+        "actividad": "Escolar",
+        "alfabetismo": "Sabe leer y escribir"
+      }
+    ]
+  },
+  {
+    "comunidad": "San Francisco de Asís",
+    "esCabecera": true,
+    "jefe": {
+      "nombre": "Salome Vázquez",
+      "sexo": "Hombre",
+      "edad": "51 años",
+      "anio": 1879,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Agricultor",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "Selerina Diaz De Vázques",
+        "sexo": "Mujer",
+        "edad": "25 años",
+        "anio": 1905,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Lazaro Vázquez Díaz",
+        "sexo": "Hombre",
+        "edad": "16 años",
+        "anio": 1914,
+        "estadoCivil": "Soltero",
+        "actividad": "Agricultor",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Nicolaza Vazques Díaz",
+        "sexo": "Mujer",
+        "edad": "4 años",
+        "anio": 1926,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Montecillos",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Apolonia Arias",
+      "sexo": "Mujer",
+      "edad": "74 años",
+      "anio": 1856,
+      "estadoCivil": "Viuda",
+      "actividad": "",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "Francisca Alvarez",
+        "sexo": "Mujer",
+        "edad": "54 años",
+        "anio": 1876,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Julia Alvarez",
+        "sexo": "Mujer",
+        "edad": "47 años",
+        "anio": 1883,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Maria Alvarez",
+        "sexo": "Mujer",
+        "edad": "17 años",
+        "anio": 1913,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Sabe leer y escribir"
+      }
+    ]
+  },
+  {
+    "comunidad": "Montecillos",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Jose Maria Alvarez",
+      "sexo": "Hombre",
+      "edad": "45 años",
+      "anio": 1885,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Agricultor",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "Luisa Arriaga",
+        "sexo": "Mujer",
+        "edad": "35 años",
+        "anio": 1895,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Adalberto Alvarez",
+        "sexo": "Hombre",
+        "edad": "15 años",
+        "anio": 1915,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Manuel Alvarez",
+        "sexo": "Hombre",
+        "edad": "13 años",
+        "anio": 1917,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Lucia Alvarez",
+        "sexo": "Mujer",
+        "edad": "10 años",
+        "anio": 1920,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Josefa Alvarez",
+        "sexo": "Mujer",
+        "edad": "3 años",
+        "anio": 1927,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Jose Alvarez",
+        "sexo": "Hombre",
+        "edad": "5 meses",
+        "anio": 1930,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Tranquilino Huerta",
+      "sexo": "Hombre",
+      "edad": "40 años",
+      "anio": 1890,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": ""
+    },
+    "integrantes": [
+      {
+        "nombre": "M Dolores López",
+        "sexo": "Mujer",
+        "edad": "26 años",
+        "anio": 1904,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Jesus Huerta López",
+        "sexo": "Hombre",
+        "edad": "9 años",
+        "anio": 1921,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Francisca Huerta López",
+        "sexo": "Mujer",
+        "edad": "7 años",
+        "anio": 1923,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "J Guadalupe Huerta López",
+        "sexo": "Mujer",
+        "edad": "1 año",
+        "anio": 1929,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "J Jesus Huerta Angulo",
+        "sexo": "Hombre",
+        "edad": "18 años",
+        "anio": 1912,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": "Sabe leer y escribir"
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Ramón Huerta",
+      "sexo": "Hombre",
+      "edad": "25 años",
+      "anio": 1905,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "Luisa Alvin",
+        "sexo": "Mujer",
+        "edad": "19 años",
+        "anio": 1911,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Francisco Huerta Alvin",
+        "sexo": "Hombre",
+        "edad": "Menor de 1 año",
+        "anio": 1930,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "David Martínez",
+        "sexo": "Hombre",
+        "edad": "21 años",
+        "anio": 1909,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Juan Salazar",
+      "sexo": "Hombre",
+      "edad": "30 años",
+      "anio": 1900,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "M Juadalupe Alvin De Salazar",
+        "sexo": "Mujer",
+        "edad": "26 años",
+        "anio": 1904,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Candelaria Salazar Alvin",
+        "sexo": "Mujer",
+        "edad": "6 años",
+        "anio": 1924,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "J Nicolás Martínez",
+      "sexo": "Hombre",
+      "edad": "38 años",
+      "anio": 1892,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": ""
+    },
+    "integrantes": [
+      {
+        "nombre": "M Merced Lucio",
+        "sexo": "Mujer",
+        "edad": "35 años",
+        "anio": 1895,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Jose Martínez Lucio",
+        "sexo": "Hombre",
+        "edad": "16 años",
+        "anio": 1914,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Benjamin Martínez Lucio",
+        "sexo": "Hombre",
+        "edad": "10 años",
+        "anio": 1920,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Francisco Martínez Lucio",
+        "sexo": "Hombre",
+        "edad": "2 años",
+        "anio": 1928,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "M Cruz Martínez Lucio",
+        "sexo": "Mujer",
+        "edad": "13 años",
+        "anio": 1917,
+        "estadoCivil": "",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "M Carmen Martínez Lucio",
+        "sexo": "Mujer",
+        "edad": "6 años",
+        "anio": 1924,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Catarino Martínez",
+      "sexo": "Hombre",
+      "edad": "36 años",
+      "anio": 1894,
+      "estadoCivil": "Soltero",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": ""
+    },
+    "integrantes": [
+      {
+        "nombre": "Exiquia Flores",
+        "sexo": "Mujer",
+        "edad": "74 años",
+        "anio": 1856,
+        "estadoCivil": "Viudo",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Josefina Martínez Flores",
+        "sexo": "Mujer",
+        "edad": "32 años",
+        "anio": 1898,
+        "estadoCivil": "Viudo",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Maria Martínez Preciado",
+        "sexo": "Mujer",
+        "edad": "19 años",
+        "anio": 1911,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Herlinda Martínez Preciado",
+        "sexo": "Mujer",
+        "edad": "15 años",
+        "anio": 1915,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Jose M Hernández",
+      "sexo": "Hombre",
+      "edad": "65 años",
+      "anio": 1865,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "Damiana Martin",
+        "sexo": "Mujer",
+        "edad": "53 años",
+        "anio": 1877,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "J Juadalupe Hernández Martin",
+        "sexo": "Hombre",
+        "edad": "26 años",
+        "anio": 1904,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Lucio Hernández Martin",
+        "sexo": "Hombre",
+        "edad": "22 años",
+        "anio": 1908,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "J Trinidad Hernández Martin",
+        "sexo": "Hombre",
+        "edad": "20 años",
+        "anio": 1910,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Avelino Hernández Martin",
+        "sexo": "Hombre",
+        "edad": "18 años",
+        "anio": 1912,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "M Rosa Hernández Martin",
+        "sexo": "Mujer",
+        "edad": "33 años",
+        "anio": 1897,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "M Soledad Hernández Martin",
+        "sexo": "Mujer",
+        "edad": "31 años",
+        "anio": 1899,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "M Guadalupe Hernández Martin",
+        "sexo": "Mujer",
+        "edad": "25 años",
+        "anio": 1905,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Damiano Hernández Martin",
+        "sexo": "Mujer",
+        "edad": "14 años",
+        "anio": 1916,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Sabe leer y escribir"
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Crescencio Huerta",
+      "sexo": "Hombre",
+      "edad": "50 años",
+      "anio": 1880,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": ""
+    },
+    "integrantes": [
+      {
+        "nombre": "M Isabel González",
+        "sexo": "Mujer",
+        "edad": "45 años",
+        "anio": 1885,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Raimundo Huerta González",
+        "sexo": "Hombre",
+        "edad": "20 años",
+        "anio": 1910,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Agustin Huerta González",
+        "sexo": "Hombre",
+        "edad": "18 años",
+        "anio": 1912,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Margarito Huerta González",
+        "sexo": "Hombre",
+        "edad": "15 años",
+        "anio": 1915,
+        "estadoCivil": "",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Salvador Riso",
+        "sexo": "Hombre",
+        "edad": "23 años",
+        "anio": 1907,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": "Sabe leer y escribir"
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Pascual Hernández",
+      "sexo": "Hombre",
+      "edad": "68 años",
+      "anio": 1862,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "Rita Rodriguez",
+        "sexo": "Mujer",
+        "edad": "57 años",
+        "anio": 1873,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Rosa Flores",
+        "sexo": "Mujer",
+        "edad": "12 años",
+        "anio": 1918,
+        "estadoCivil": "",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "M Guadalupe Flores",
+        "sexo": "Mujer",
+        "edad": "17 años",
+        "anio": 1913,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": "Sabe leer y escribir"
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "J Refugio Barajas",
+      "sexo": "Hombre",
+      "edad": "22 años",
+      "anio": 1908,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": ""
+    },
+    "integrantes": [
+      {
+        "nombre": "Manuela Romero",
+        "sexo": "Mujer",
+        "edad": "18 años",
+        "anio": 1912,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Ramon Barajas Romero",
+        "sexo": "Hombre",
+        "edad": "1 año",
+        "anio": 1929,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Enedina Rubio",
+      "sexo": "Mujer",
+      "edad": "51 años",
+      "anio": 1879,
+      "estadoCivil": "Viudo",
+      "actividad": "Quehaceres domésticos",
+      "alfabetismo": ""
+    },
+    "integrantes": []
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Pedro Salazar",
+      "sexo": "Hombre",
+      "edad": "28 años",
+      "anio": 1902,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "Francisca Salazar",
+        "sexo": "Mujer",
+        "edad": "22 años",
+        "anio": 1908,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "José Hernandez",
+      "sexo": "Hombre",
+      "edad": "25 años",
+      "anio": 1905,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "Agustina Rojo",
+        "sexo": "Mujer",
+        "edad": "23 años",
+        "anio": 1907,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Solo sabe leer"
+      },
+      {
+        "nombre": "J Jesus Hdez Rojo",
+        "sexo": "Hombre",
+        "edad": "3 años",
+        "anio": 1927,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Miguel Hdez Rojo",
+        "sexo": "Hombre",
+        "edad": "1 año",
+        "anio": 1929,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "J Jesus Hernández",
+      "sexo": "Hombre",
+      "edad": "55 años",
+      "anio": 1875,
+      "estadoCivil": "Viudo",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "Pascuala Hernández",
+        "sexo": "Mujer",
+        "edad": "30 años",
+        "anio": 1900,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Solo sabe leer"
+      },
+      {
+        "nombre": "Julia Hernández",
+        "sexo": "Mujer",
+        "edad": "22 años",
+        "anio": 1908,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Sabe leer y escribir"
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Pedro Hernández",
+      "sexo": "Hombre",
+      "edad": "71 años",
+      "anio": 1859,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": ""
+    },
+    "integrantes": [
+      {
+        "nombre": "Juana Aceves",
+        "sexo": "Mujer",
+        "edad": "55 años",
+        "anio": 1875,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Victoria Hernández Aceves",
+        "sexo": "Mujer",
+        "edad": "56 años",
+        "anio": 1874,
+        "estadoCivil": "Viudo",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "M Santos Hdz Aceves",
+        "sexo": "Mujer",
+        "edad": "25 años",
+        "anio": 1905,
+        "estadoCivil": "Viudo",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Pedro Hdz Aceves",
+        "sexo": "Hombre",
+        "edad": "22 años",
+        "anio": 1908,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Hilario Hdz Aceves",
+        "sexo": "Hombre",
+        "edad": "21 años",
+        "anio": 1909,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Herlinda Fonseca",
+        "sexo": "Mujer",
+        "edad": "17 años",
+        "anio": 1913,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "José Navarro",
+        "sexo": "Hombre",
+        "edad": "11 años",
+        "anio": 1919,
+        "estadoCivil": "",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "J Jesus Navarro",
+        "sexo": "Hombre",
+        "edad": "9 años",
+        "anio": 1921,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Santiago Navarro",
+        "sexo": "Hombre",
+        "edad": "7 años",
+        "anio": 1923,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Antonio Navarro",
+        "sexo": "Hombre",
+        "edad": "3 años",
+        "anio": 1927,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "M Guadalupe Rubio",
+      "sexo": "Mujer",
+      "edad": "48 años",
+      "anio": 1882,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Quehaceres domésticos",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "Rubén Hernández",
+        "sexo": "Hombre",
+        "edad": "12 años",
+        "anio": 1918,
+        "estadoCivil": "",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Sabina Hernández",
+        "sexo": "Mujer",
+        "edad": "7 años",
+        "anio": 1923,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Benito Flores",
+      "sexo": "Hombre",
+      "edad": "40 años",
+      "anio": 1890,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": ""
+    },
+    "integrantes": [
+      {
+        "nombre": "Maria Garcia",
+        "sexo": "Mujer",
+        "edad": "35 años",
+        "anio": 1895,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "J Trinidad Flores Garcia",
+        "sexo": "Hombre",
+        "edad": "15 años",
+        "anio": 1915,
+        "estadoCivil": "",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Ramón F Garcia",
+        "sexo": "Hombre",
+        "edad": "12 años",
+        "anio": 1918,
+        "estadoCivil": "",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "José Flores Garcia",
+        "sexo": "Hombre",
+        "edad": "5 años",
+        "anio": 1925,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Maria Flores Garcia",
+        "sexo": "Mujer",
+        "edad": "2 años",
+        "anio": 1928,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Julian Preciado",
+      "sexo": "Hombre",
+      "edad": "40 años",
+      "anio": 1890,
+      "estadoCivil": "Soltero",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "Valentina Camarena",
+        "sexo": "Mujer",
+        "edad": "71 años",
+        "anio": 1859,
+        "estadoCivil": "Viudo",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Juan Lopez",
+      "sexo": "Hombre",
+      "edad": "50 años",
+      "anio": 1880,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": ""
+    },
+    "integrantes": [
+      {
+        "nombre": "M Dolores Maldonado",
+        "sexo": "Mujer",
+        "edad": "45 años",
+        "anio": 1885,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Solo sabe leer"
+      },
+      {
+        "nombre": "J Guadalupe L Maldonado",
+        "sexo": "Hombre",
+        "edad": "25 años",
+        "anio": 1905,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Ramon Lopez Maldo",
+        "sexo": "Hombre",
+        "edad": "20 años",
+        "anio": 1910,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "M Carmen L Maldonado",
+        "sexo": "Mujer",
+        "edad": "16 años",
+        "anio": 1914,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "M Trinidad L Maldonado",
+        "sexo": "Mujer",
+        "edad": "13 años",
+        "anio": 1917,
+        "estadoCivil": "",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "M Jesus L Maldonado",
+        "sexo": "Mujer",
+        "edad": "11 años",
+        "anio": 1919,
+        "estadoCivil": "",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "M Refugio L Maldonado",
+        "sexo": "Mujer",
+        "edad": "9 años",
+        "anio": 1921,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Macelina L Maldonado",
+        "sexo": "Mujer",
+        "edad": "7 años",
+        "anio": 1923,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Francisca L Maldonado",
+        "sexo": "Mujer",
+        "edad": "3 años",
+        "anio": 1927,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Mateo Fonseca",
+      "sexo": "Hombre",
+      "edad": "63 años",
+      "anio": 1867,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "Agripina Hernández",
+        "sexo": "Mujer",
+        "edad": "44 años",
+        "anio": 1886,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Rosa H Fonseca",
+        "sexo": "Mujer",
+        "edad": "23 años",
+        "anio": 1907,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Domingo H Fonseca",
+        "sexo": "Hombre",
+        "edad": "18 años",
+        "anio": 1912,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "Gumecindo H Fonseca",
+        "sexo": "Hombre",
+        "edad": "16 años",
+        "anio": 1914,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "M Natividad H Fonseca",
+        "sexo": "Mujer",
+        "edad": "15 años",
+        "anio": 1915,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Solo sabe leer"
+      },
+      {
+        "nombre": "Mateo H Fonseca",
+        "sexo": "Hombre",
+        "edad": "13 años",
+        "anio": 1917,
+        "estadoCivil": "",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": "Solo sabe leer"
+      },
+      {
+        "nombre": "Jose M H Fonseca",
+        "sexo": "Hombre",
+        "edad": "9 años",
+        "anio": 1921,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": "Solo sabe leer"
+      },
+      {
+        "nombre": "M Refugio H Fonseca",
+        "sexo": "Mujer",
+        "edad": "3 años",
+        "anio": 1927,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Antonio Rivera",
+        "sexo": "Hombre",
+        "edad": "18 años",
+        "anio": 1912,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": "Sabe leer y escribir"
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "J Jesús Muniz",
+      "sexo": "Hombre",
+      "edad": "34 años",
+      "anio": 1896,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "Jovita Rodriguez",
+        "sexo": "Mujer",
+        "edad": "26 años",
+        "anio": 1904,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "M Guadalupe Muniz Rodz",
+        "sexo": "Mujer",
+        "edad": "9 años",
+        "anio": 1921,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "M Del Consuelo Muniz Rodz",
+        "sexo": "Mujer",
+        "edad": "5 años",
+        "anio": 1925,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Genaro Vasquez",
+      "sexo": "Hombre",
+      "edad": "40 años",
+      "anio": 1890,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": ""
+    },
+    "integrantes": [
+      {
+        "nombre": "M Trinidad Salazar",
+        "sexo": "Mujer",
+        "edad": "30 años",
+        "anio": 1900,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "M Teresa De J Vasquez Sal",
+        "sexo": "Mujer",
+        "edad": "17 años",
+        "anio": 1913,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Tomasa Vasquez Salazar",
+        "sexo": "Mujer",
+        "edad": "14 años",
+        "anio": 1916,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Librado Ramirez",
+      "sexo": "Hombre",
+      "edad": "45 años",
+      "anio": 1885,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "Tiburcia Estrada",
+        "sexo": "Mujer",
+        "edad": "38 años",
+        "anio": 1892,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Margarita Ramirez Estra",
+        "sexo": "Mujer",
+        "edad": "13 años",
+        "anio": 1917,
+        "estadoCivil": "",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Francisco Ramirez Estra",
+        "sexo": "Hombre",
+        "edad": "9 años",
+        "anio": 1921,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "J Concepcion Ramirez Estra",
+        "sexo": "Mujer",
+        "edad": "1 año",
+        "anio": 1929,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "J Refugio Alviso",
+      "sexo": "Mujer",
+      "edad": "22 años",
+      "anio": 1908,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Quehaceres domésticos",
+      "alfabetismo": ""
+    },
+    "integrantes": [
+      {
+        "nombre": "Margarita Hernandez",
+        "sexo": "Mujer",
+        "edad": "21 años",
+        "anio": 1909,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Solo sabe leer"
+      },
+      {
+        "nombre": "Jose Alviso Hernandez",
+        "sexo": "Hombre",
+        "edad": "2 años",
+        "anio": 1928,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Rafael Garcia",
+      "sexo": "Hombre",
+      "edad": "30 años",
+      "anio": 1900,
+      "estadoCivil": "Viudo",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "Francisca Garcia",
+        "sexo": "Mujer",
+        "edad": "6 años",
+        "anio": 1924,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Candida Garcia",
+        "sexo": "Mujer",
+        "edad": "4 años",
+        "anio": 1926,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Victoriana Garcia",
+        "sexo": "Mujer",
+        "edad": "1 año",
+        "anio": 1929,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Estanislao Hernandez",
+      "sexo": "Hombre",
+      "edad": "58 años",
+      "anio": 1872,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Carpintero",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "Justina Fonseca",
+        "sexo": "Mujer",
+        "edad": "55 años",
+        "anio": 1875,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Marcelino Hernandez",
+        "sexo": "Hombre",
+        "edad": "23 años",
+        "anio": 1907,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Margarita Hernandez",
+        "sexo": "Mujer",
+        "edad": "18 años",
+        "anio": 1912,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Silverio Hernandez T",
+        "sexo": "Hombre",
+        "edad": "16 años",
+        "anio": 1914,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Juana Hernandez",
+        "sexo": "Mujer",
+        "edad": "10 años",
+        "anio": 1920,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": "Sabe leer y escribir"
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Estefania Rodriguez",
+      "sexo": "Mujer",
+      "edad": "47 años",
+      "anio": 1883,
+      "estadoCivil": "Viudo",
+      "actividad": "Quehaceres domésticos",
+      "alfabetismo": "Solo sabe leer"
+    },
+    "integrantes": [
+      {
+        "nombre": "M Dolores Orosco",
+        "sexo": "Mujer",
+        "edad": "17 años",
+        "anio": 1913,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": "Solo sabe leer"
+      },
+      {
+        "nombre": "J Jesus Orosco",
+        "sexo": "Hombre",
+        "edad": "16 años",
+        "anio": 1914,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": "Sabe leer y escribir"
+      },
+      {
+        "nombre": "M Soledad Orosco",
+        "sexo": "Mujer",
+        "edad": "15 años",
+        "anio": 1915,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "J Guadalupe Orosco",
+        "sexo": "Hombre",
+        "edad": "11 años",
+        "anio": 1919,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Virginio Orosco",
+        "sexo": "Hombre",
+        "edad": "9 años",
+        "anio": 1921,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Ausencio Salazar",
+        "sexo": "Hombre",
+        "edad": "58 años",
+        "anio": 1872,
+        "estadoCivil": "Viudo",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": "Sabe leer y escribir"
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "J Soledad Salazar",
+      "sexo": "Hombre",
+      "edad": "16 años",
+      "anio": 1914,
+      "estadoCivil": "Soltero",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": ""
+    },
+    "integrantes": []
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "J Jesus Garcia",
+      "sexo": "Hombre",
+      "edad": "40 años",
+      "anio": 1890,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "Rafaela Rivera",
+        "sexo": "Mujer",
+        "edad": "32 años",
+        "anio": 1898,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "M Jesus Garcia",
+        "sexo": "Mujer",
+        "edad": "15 años",
+        "anio": 1915,
+        "estadoCivil": "",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "J Santo Garcia Rivera",
+        "sexo": "Hombre",
+        "edad": "9 años",
+        "anio": 1921,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Francisco Garcia Rivera",
+        "sexo": "Hombre",
+        "edad": "7 años",
+        "anio": 1923,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "J Natividad Garcia R",
+        "sexo": "Hombre",
+        "edad": "3 años",
+        "anio": 1927,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Estéban Ramirez",
+      "sexo": "Hombre",
+      "edad": "72 años",
+      "anio": 1858,
+      "estadoCivil": "Viudo",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": ""
+    },
+    "integrantes": [
+      {
+        "nombre": "Marcelina Ramires",
+        "sexo": "Mujer",
+        "edad": "35 años",
+        "anio": 1895,
+        "estadoCivil": "Viudo",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Petra Rivera Ramires",
+        "sexo": "Mujer",
+        "edad": "13 años",
+        "anio": 1917,
+        "estadoCivil": "",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Bruno Ramires",
+      "sexo": "Hombre",
+      "edad": "32 años",
+      "anio": 1898,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": ""
+    },
+    "integrantes": [
+      {
+        "nombre": "Ysabel Arriaga",
+        "sexo": "Mujer",
+        "edad": "28 años",
+        "anio": 1902,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "J Refugio Ramires A",
+        "sexo": "Hombre",
+        "edad": "5 años",
+        "anio": 1925,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Francisca Ramires A",
+        "sexo": "Mujer",
+        "edad": "4 años",
+        "anio": 1926,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "M Guadalupe Ramires",
+        "sexo": "Mujer",
+        "edad": "3 años",
+        "anio": 1927,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "J Santa Ramires",
+        "sexo": "Hombre",
+        "edad": "2 años",
+        "anio": 1928,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Geronimo Hernandez",
+      "sexo": "Hombre",
+      "edad": "26 años",
+      "anio": 1904,
+      "estadoCivil": "Soltero",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": "Sabe leer y escribir"
+    },
+    "integrantes": [
+      {
+        "nombre": "Aurelio Hernandez",
+        "sexo": "Hombre",
+        "edad": "23 años",
+        "anio": 1907,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Yldefonso Hernandez",
+        "sexo": "Hombre",
+        "edad": "17 años",
+        "anio": 1913,
+        "estadoCivil": "Soltero",
+        "actividad": "Jornalero de campo",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Juan Gusman",
+        "sexo": "Mujer",
+        "edad": "60 años",
+        "anio": 1870,
+        "estadoCivil": "Viudo",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Nestor Preciado",
+      "sexo": "Hombre",
+      "edad": "36 años",
+      "anio": 1894,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": ""
+    },
+    "integrantes": [
+      {
+        "nombre": "Ysidra Esparza",
+        "sexo": "Mujer",
+        "edad": "30 años",
+        "anio": 1900,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Emeterio Preciado E",
+        "sexo": "Hombre",
+        "edad": "11 años",
+        "anio": 1919,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Josefina Preciado E",
+        "sexo": "Mujer",
+        "edad": "8 años",
+        "anio": 1922,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "M Consepcion Preciado",
+        "sexo": "Mujer",
+        "edad": "5 años",
+        "anio": 1925,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "J Jesus Preciado E",
+        "sexo": "Hombre",
+        "edad": "3 años",
+        "anio": 1927,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "M Isabel Preciado E",
+        "sexo": "Mujer",
+        "edad": "1 año",
+        "anio": 1929,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Miguel Rivera",
+      "sexo": "Hombre",
+      "edad": "55 años",
+      "anio": 1875,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": ""
+    },
+    "integrantes": [
+      {
+        "nombre": "Antonia Ramirez",
+        "sexo": "Mujer",
+        "edad": "50 años",
+        "anio": 1880,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "MA Guadalupe Rivera",
+        "sexo": "Mujer",
+        "edad": "14 años",
+        "anio": 1916,
+        "estadoCivil": "Soltero",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Francisca Rivera",
+        "sexo": "Mujer",
+        "edad": "4 años",
+        "anio": 1926,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Pablo Coronado",
+      "sexo": "Hombre",
+      "edad": "80 años",
+      "anio": 1850,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": ""
+    },
+    "integrantes": [
+      {
+        "nombre": "Diega Chavez",
+        "sexo": "Mujer",
+        "edad": "70 años",
+        "anio": 1860,
+        "estadoCivil": "Casado por lo Civil y la Iglesia",
+        "actividad": "Quehaceres domésticos",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Maria Guadalupe Rivera",
+        "sexo": "Mujer",
+        "edad": "10 años",
+        "anio": 1920,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      },
+      {
+        "nombre": "Magdalena Rivera",
+        "sexo": "Mujer",
+        "edad": "8 años",
+        "anio": 1922,
+        "estadoCivil": "",
+        "actividad": "",
+        "alfabetismo": ""
+      }
+    ]
+  },
+  {
+    "comunidad": "Los Adobes",
+    "esCabecera": false,
+    "jefe": {
+      "nombre": "Martin Chávez",
+      "sexo": "Hombre",
+      "edad": "45 años",
+      "anio": 1885,
+      "estadoCivil": "Casado por lo Civil y la Iglesia",
+      "actividad": "Jornalero de campo",
+      "alfabetismo": ""
+    },
+    "integrantes": []
+  }
+];
 
     function construirEtiquetas(persona) {
       var html = '';
@@ -500,12 +2777,21 @@
       return act.toLowerCase().replace('queaceres domesticos', 'quehaceres domésticos');
     }
 
-    function renderizarLista(familias) {
+    function limpiarFiltros() {
+      document.getElementById('inputBuscador').value = '';
+      document.getElementById('filtroComunidad').value = '';
+      document.getElementById('filtroOficio').value = '';
+      filtrarRegional();
+    }
+
+    function renderizarPorFamilias(familias) {
       var contenedor = document.getElementById('listaCenso');
       var comunidadSel = document.getElementById('filtroComunidad').value;
+      var bannerCount = document.getElementById('resultCount');
       contenedor.innerHTML = '';
 
       if (comunidadSel === "Las Juntas") {
+        bannerCount.textContent = "Las Juntas (visor individual)";
         contenedor.innerHTML = `
           <div style="background:#fff; border:1px solid #dfd8cc; border-radius:6px; padding:16px; text-align:center; margin-top:10px;">
             <h4 style="margin:0 0 8px 0; color:#8b0000;">Las Juntas (Unión de Guadalupe)</h4>
@@ -515,6 +2801,9 @@
         `;
         return;
       }
+
+      var totalPersonasVisibles = familias.reduce(function(acc, f) { return acc + 1 + f.integrantes.length; }, 0);
+      bannerCount.textContent = `Mostrando ${familias.length} familias (${totalPersonasVisibles} personas)`;
 
       if (familias.length === 0) {
         contenedor.innerHTML = '<p style="text-align:center; color:#777; font-size:0.9em; margin-top:20px;">No se encontraron coincidencias en el padrón regional.</p>';
@@ -551,10 +2840,42 @@
       });
     }
 
+    function renderizarPorIndividuos(personasLista, oficioSel) {
+      var contenedor = document.getElementById('listaCenso');
+      var bannerCount = document.getElementById('resultCount');
+      contenedor.innerHTML = '';
+
+      bannerCount.textContent = `${personasLista.length} personas con oficio: ${oficioSel}`;
+
+      if (personasLista.length === 0) {
+        contenedor.innerHTML = '<p style="text-align:center; color:#777; font-size:0.9em; margin-top:20px;">No se encontraron personas con ese oficio en la selección actual.</p>';
+        return;
+      }
+
+      personasLista.forEach(function(item) {
+        var p = item.persona;
+        var icono = p.sexo === "Hombre" ? "👨" : "👩";
+        var clasePill = item.esCabecera ? "comunidad-pill cabecera" : "comunidad-pill";
+        var rolTexto = item.esJefe ? "Jefe(a) de familia" : `Hogar de ${item.jefeNombre}`;
+
+        contenedor.innerHTML += `
+          <div class="person-card">
+            <div class="${clasePill}">📍 ${item.comunidad}}</div>
+            <div class="person-card-name">${icono} ${p.nombre}</div>
+            <div class="person-card-sub">${p.edad} (Nac. ${p.anio}) &bull; ${rolTexto}</div>
+            ${construirEtiquetas(p)}
+          </div>
+        `;
+      });
+    }
+
     function filtrarRegional() {
       var texto = document.getElementById('inputBuscador').value.toLowerCase();
       var comunidad = document.getElementById('filtroComunidad').value;
       var oficio = document.getElementById('filtroOficio').value;
+
+      var hayFiltros = Boolean(texto || comunidad || oficio);
+      document.getElementById('btnLimpiar').style.display = hayFiltros ? 'inline' : 'none';
 
       if (map) {
         if (comunidad) {
@@ -563,10 +2884,46 @@
             map.flyTo(locEncontrada.coords, 14);
           }
         } else {
-          map.flyTo(centroRegional, 12);
+          map.flyTo(centroRegional, 11);
         }
       }
 
+      // MODO 1: Si se elige un oficio específico, listar directamente a las PERSONAS que ejercen ese oficio
+      if (oficio) {
+        var personasCoincidentes = [];
+        padronRegional.forEach(function(fam) {
+          if (comunidad && fam.comunidad !== comunidad) return;
+
+          var miembros = [{ persona: fam.jefe, esJefe: true }].concat(
+            fam.integrantes.map(function(m) { return { persona: m, esJefe: false }; })
+          );
+
+          miembros.forEach(function(m) {
+            var p = m.persona;
+            var coincideOficio = normalizarActividad(p.actividad) === oficio.toLowerCase();
+            var coincideTexto = !texto || (
+              p.nombre.toLowerCase().includes(texto) ||
+              String(p.anio).includes(texto) ||
+              (p.estadoCivil && p.estadoCivil.toLowerCase().includes(texto))
+            );
+
+            if (coincideOficio && coincideTexto) {
+              personasCoincidentes.push({
+                comunidad: fam.comunidad,
+                esCabecera: fam.esCabecera,
+                jefeNombre: fam.jefe.nombre,
+                esJefe: m.esJefe,
+                persona: p
+              });
+            }
+          });
+        });
+
+        renderizarPorIndividuos(personasCoincidentes, oficio);
+        return;
+      }
+
+      // MODO 2: Vista agrupada por familias (cuando no hay oficio filtrado)
       var familiasFiltradas = padronRegional.filter(function(fam) {
         var personas = [fam.jefe].concat(fam.integrantes);
         var coincideComunidad = !comunidad || fam.comunidad === comunidad;
@@ -578,22 +2935,18 @@
                  (p.estadoCivil && p.estadoCivil.toLowerCase().includes(texto));
         });
 
-        var coincideOficio = !oficio || personas.some(function(p) {
-          return normalizarActividad(p.actividad) === oficio.toLowerCase();
-        });
-
-        return coincideComunidad && coincideTexto && coincideOficio;
+        return coincideComunidad && coincideTexto;
       });
 
-      renderizarLista(familiasFiltradas);
+      renderizarPorFamilias(familiasFiltradas);
     }
 
-    // 1. Renderizar siempre la lista primero
-    renderizarLista(padronRegional);
+    // 1. Renderizar lista inicial por familias
+    renderizarPorFamilias(padronRegional);
 
-    // 2. Inicializar mapa Leaflet con manejo seguro
+    // 2. Inicializar mapa Leaflet
     if (typeof L !== 'undefined') {
-      map = L.map('mapa').setView(centroRegional, 12);
+      map = L.map('mapa').setView(centroRegional, 11);
 
       L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
         attribution: 'Tiles &copy; Esri &mdash; Investigación Censo 1930',
