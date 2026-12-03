@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Censo 1930 - San Francisco de Asís</title>
+  <title>San Francisco de Asís | Censo 1930 - Especial de Periodismo Digital</title>
   
   <!-- Leaflet CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -29,28 +29,44 @@
       display: flex;
       flex-direction: column;
       z-index: 1000;
-      box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+      box-shadow: 2px 0 6px rgba(0,0,0,0.12);
+    }
+    .nav-back {
+      background-color: #1f1a17;
+      padding: 6px 15px;
+      font-size: 0.78em;
+      display: flex;
+      justify-content: space-between;
+    }
+    .nav-back a {
+      color: #f3d9a4;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .nav-back a:hover {
+      text-decoration: underline;
     }
     .header-sidebar {
       background-color: #8b0000;
       color: white;
-      padding: 15px;
+      padding: 14px 15px;
     }
     .header-sidebar h2 {
-      margin: 0 0 4px 0;
+      margin: 0 0 3px 0;
       font-size: 1.25em;
     }
     .header-sidebar p {
       margin: 0;
-      font-size: 0.82em;
+      font-size: 0.8em;
       opacity: 0.9;
     }
     .stats-container {
       display: flex;
-      background-color: #700000;
-      padding: 10px 12px;
+      background-color: #6b0000;
+      padding: 9px 10px;
       color: white;
       text-align: center;
+      border-bottom: 2px solid #c5a059;
     }
     .stat-box {
       flex: 1;
@@ -62,11 +78,20 @@
     .stat-number {
       font-size: 1.15em;
       font-weight: bold;
+      color: #f3d9a4;
     }
     .stat-label {
-      font-size: 0.7em;
+      font-size: 0.68em;
       text-transform: uppercase;
-      opacity: 0.85;
+      opacity: 0.9;
+    }
+    .editorial-note {
+      background-color: #fdfbf7;
+      border-bottom: 1px solid #e5dec9;
+      padding: 10px 15px;
+      font-size: 0.8em;
+      color: #4a3f35;
+      line-height: 1.4;
     }
     .search-box {
       padding: 10px 15px;
@@ -74,14 +99,37 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+      border-bottom: 1px solid #dee2e6;
     }
     .search-box input, .search-box select {
       width: 100%;
       padding: 7px 10px;
       border: 1px solid #ced4da;
       border-radius: 4px;
-      font-size: 0.88em;
+      font-size: 0.86em;
       background-color: white;
+    }
+    .result-banner {
+      background-color: #fdfbf7;
+      border-bottom: 1px solid #e5dec9;
+      padding: 6px 15px;
+      font-size: 0.78em;
+      color: #4a3f35;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-clear {
+      background: none;
+      border: none;
+      color: #8b0000;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.95em;
+      padding: 0;
+    }
+    .btn-clear:hover {
+      text-decoration: underline;
     }
     .list-container {
       flex: 1;
@@ -92,7 +140,7 @@
       background-color: white;
       border: 1px solid #e0e0e0;
       border-radius: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 11px;
       padding: 10px 12px;
       box-shadow: 0 1px 2px rgba(0,0,0,0.03);
     }
@@ -113,13 +161,35 @@
       margin-top: 2px;
     }
     .member-item {
-      font-size: 0.84em;
+      font-size: 0.83em;
       color: #333;
-      padding: 4px 0;
+      padding: 5px 0;
       border-bottom: 1px dashed #f3f3f3;
     }
     .member-item:last-child {
       border-bottom: none;
+    }
+
+    /* Tarjeta de directorio individual por oficio */
+    .person-card {
+      background-color: white;
+      border: 1px solid #dfd8cc;
+      border-left: 4px solid #2c3e50;
+      border-radius: 6px;
+      margin-bottom: 9px;
+      padding: 9px 12px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .person-card-name {
+      font-weight: bold;
+      font-size: 0.92em;
+      color: #1f1a17;
+      margin-bottom: 2px;
+    }
+    .person-card-sub {
+      font-size: 0.78em;
+      color: #555;
+      margin-bottom: 4px;
     }
 
     /* Etiquetas históricas */
@@ -127,7 +197,7 @@
       display: inline-block;
       padding: 1px 6px;
       border-radius: 3px;
-      font-size: 0.73em;
+      font-size: 0.72em;
       margin-right: 4px;
       margin-top: 2px;
     }
@@ -151,43 +221,49 @@
     #mapa {
       flex: 1;
       height: 100%;
+      background-color: #e5e3df;
     }
 
     /* Popups y Tooltips */
     .popup-censo {
-      max-width: 290px;
+      max-width: 260px;
       line-height: 1.4;
     }
     .popup-censo h3 {
-      margin: 0 0 6px 0;
+      margin: 0 0 5px 0;
       color: #8b0000;
     }
     .etiqueta-comunidad {
       background-color: #8b0000;
       color: #ffffff;
+      border: 1px solid #c5a059;
       font-weight: bold;
       padding: 4px 8px;
       border-radius: 4px;
-      font-size: 0.9em;
+      font-size: 0.88em;
     }
   </style>
 </head>
 <body>
 
-  <!-- Panel de navegación e información lateral -->
+  <!-- Panel lateral -->
   <div id="sidebar">
+    <div class="nav-back">
+      <a href="index.html">&larr; Portada del especial</a>
+      <a href="mapa-general.html">Mapa Matriz &rarr;</a>
+    </div>
     <div class="header-sidebar">
-      <h2>San Francisco de Asís</h2>
-      <p>Censo General de Población 1930 &bull; Avance: Pág. 1 de 15</p>
+      <h2>San Francisco de Asís (1930)</h2>
+      <p>Cabecera Parroquial &bull; Avance: Página 1 de 15</p>
     </div>
     
     <div class="stats-container">
       <div class="stat-box">
-        <div class="stat-number" id="statHabitantes">50</div>
+        <div class="stat-number">50</div>
         <div class="stat-label">Habitantes</div>
       </div>
       <div class="stat-box">
-        <div class="stat-number" id="statFamilias">12</div>
+        <div class="stat-number">12</div>
         <div class="stat-label">Familias</div>
       </div>
       <div class="stat-box">
@@ -196,28 +272,35 @@
       </div>
     </div>
 
+    <div class="editorial-note">
+      <strong>Nota microhistórica:</strong> Primera entrega del padrón de la cabecera parroquial. Destaca la diversidad productiva de 1930: agricultores, jornaleros, carboneros y carpinteros, además de 7 niños registrados como escolares.
+    </div>
+
     <div class="search-box">
-      <input type="text" id="inputBuscador" placeholder="Buscar por nombre, apellido, año o familia..." onkeyup="filtrarHabitantes()">
-      <select id="filtroOficio" onchange="filtrarHabitantes()">
-        <option value="">Todas las actividades / oficios</option>
-        <option value="Agricultor">Agricultor</option>
-        <option value="Carbonero">Carbonero</option>
-        <option value="Carpintero">Carpintero</option>
-        <option value="Jornalero de campo">Jornalero de campo</option>
-        <option value="Queaceres domesticos">Quehaceres domésticos</option>
-        <option value="Escolar">Escolar</option>
+      <input type="text" id="inputBuscador" placeholder="Buscar apellido, nombre, año o estado civil..." onkeyup="filtrarCenso()">
+      <select id="filtroOficio" onchange="filtrarCenso()">
+        <option value="">Vista por familias (Todos los oficios)</option>
+        <option value="Quehaceres domésticos">🛠️ Quehaceres domésticos (14)</option>
+        <option value="Escolar">🛠️ Escolar (7)</option>
+        <option value="Jornalero de campo">🛠️ Jornalero de campo (5)</option>
+        <option value="Agricultor">🛠️ Agricultor (5)</option>
+        <option value="Carbonero">🛠️ Carbonero (4)</option>
+        <option value="Carpintero">🛠️ Carpintero (2)</option>
       </select>
+    </div>
+
+    <div class="result-banner" id="resultBanner">
+      <span id="resultCount">Mostrando 12 familias (50 personas)</span>
+      <button class="btn-clear" id="btnLimpiar" style="display:none;" onclick="limpiarFiltros()">Limpiar filtros</button>
     </div>
 
     <div class="list-container" id="listaCenso">
       <!-- Se genera dinámicamente con JS -->
     </div>
 
-    <!-- Pie de página con aviso de derechos de autor -->
-    <div style="padding: 9px; font-size: 0.73em; text-align: center; color: #666; border-top: 1px solid #ddd; background: #fff;">
-      © 2026 Sergio Vidal — Proyecto de Investigación Censo 1930.<br>
-      Comunidad San Francisco de Asís (Pág. 1/15). Todos los derechos reservados.<br>
-      <i>Prohibida su copia o redistribución sin autorización explícita.</i>
+    <div style="padding: 9px; font-size: 0.72em; text-align: center; color: #666; border-top: 1px solid #ddd; background: #fff;">
+      © 2026 Sergio Vidal — Especial de Periodismo Digital (Censo 1930).<br>
+      Licencia CC BY-NC-ND 4.0. Prohibida su reproducción sin citar al autor.
     </div>
   </div>
 
@@ -228,31 +311,20 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <script>
-    // Coordenadas específicas para San Francisco de Asís (20° 35′ 52″ N, 102° 33′ 50″ O)
     var coordsSanFrancisco = [20.59764, -102.56379];
+    var map = null;
 
-    // Inicializar mapa centrado en San Francisco de Asís
-    var map = L.map('mapa').setView(coordsSanFrancisco, 15);
-
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
-      attribution: 'Tiles &copy; Esri &mdash; Censo 1930',
-      maxZoom: 18
-    }).addTo(map);
-
-    // Padrón Página 1 - San Francisco de Asís (12 familias, 50 habitantes)
     var familiasSanFrancisco = [
       {
-        pagina: 1,
         jefe: { nombre: "Sabino Flores", sexo: "Hombre", edad: "30 años", anio: 1900, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Carpintero", alfabetismo: "Solo sabe leer" },
         integrantes: [
-          { nombre: "Crus Diaz De Flores", sexo: "Mujer", edad: "20 años", anio: 1910, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Queaceres domesticos", alfabetismo: "" }
+          { nombre: "Crus Diaz De Flores", sexo: "Mujer", edad: "20 años", anio: 1910, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Quehaceres domésticos", alfabetismo: "" }
         ]
       },
       {
-        pagina: 1,
         jefe: { nombre: "Guadalupe Arámbula", sexo: "Hombre", edad: "32 años", anio: 1898, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Jornalero de campo", alfabetismo: "Sabe leer y escribir" },
         integrantes: [
-          { nombre: "Angela Mendéz De Arámbula", sexo: "Mujer", edad: "26 años", anio: 1904, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Queaceres domesticos", alfabetismo: "" },
+          { nombre: "Angela Mendéz De Arámbula", sexo: "Mujer", edad: "26 años", anio: 1904, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Quehaceres domésticos", alfabetismo: "" },
           { nombre: "Enrique Arámbula Méndez", sexo: "Hombre", edad: "9 años", anio: 1921, estadoCivil: "", actividad: "Escolar", alfabetismo: "" },
           { nombre: "Juan Arámbula Méndez", sexo: "Hombre", edad: "6 años", anio: 1924, estadoCivil: "", actividad: "Escolar", alfabetismo: "" },
           { nombre: "David Arambula Méndez", sexo: "Hombre", edad: "4 años", anio: 1926, estadoCivil: "", actividad: "", alfabetismo: "" },
@@ -260,50 +332,44 @@
         ]
       },
       {
-        pagina: 1,
         jefe: { nombre: "José María Camacho", sexo: "Hombre", edad: "56 años", anio: 1874, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Jornalero de campo", alfabetismo: "Solo sabe leer" },
         integrantes: [
-          { nombre: "Felicitas Barba De Camacho", sexo: "Mujer", edad: "56 años", anio: 1874, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Queaceres domesticos", alfabetismo: "" }
+          { nombre: "Felicitas Barba De Camacho", sexo: "Mujer", edad: "56 años", anio: 1874, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Quehaceres domésticos", alfabetismo: "" }
         ]
       },
       {
-        pagina: 1,
         jefe: { nombre: "Lucas Hernández", sexo: "Hombre", edad: "39 años", anio: 1891, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Carbonero", alfabetismo: "" },
         integrantes: [
-          { nombre: "MA Cruz De Hernández", sexo: "Mujer", edad: "29 años", anio: 1901, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Queaceres domesticos", alfabetismo: "" },
-          { nombre: "Margarita Hernández Cruz", sexo: "Mujer", edad: "14 años", anio: 1916, estadoCivil: "Soltero", actividad: "Queaceres domesticos", alfabetismo: "" },
+          { nombre: "MA Cruz De Hernández", sexo: "Mujer", edad: "29 años", anio: 1901, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Quehaceres domésticos", alfabetismo: "" },
+          { nombre: "Margarita Hernández Cruz", sexo: "Mujer", edad: "14 años", anio: 1916, estadoCivil: "Soltero", actividad: "Quehaceres domésticos", alfabetismo: "" },
           { nombre: "José Hernández De Cruz", sexo: "Hombre", edad: "12 años", anio: 1918, estadoCivil: "Soltero", actividad: "Carbonero", alfabetismo: "" }
         ]
       },
       {
-        pagina: 1,
         jefe: { nombre: "Santiago Cruz", sexo: "Hombre", edad: "55 años", anio: 1875, estadoCivil: "Viudo", actividad: "Jornalero de campo", alfabetismo: "" },
         integrantes: [
-          { nombre: "Juana Cruz", sexo: "Mujer", edad: "16 años", anio: 1914, estadoCivil: "Soltero", actividad: "Queaceres domesticos", alfabetismo: "" }
+          { nombre: "Juana Cruz", sexo: "Mujer", edad: "16 años", anio: 1914, estadoCivil: "Soltero", actividad: "Quehaceres domésticos", alfabetismo: "" }
         ]
       },
       {
-        pagina: 1,
         jefe: { nombre: "Gregorio Hernández", sexo: "Hombre", edad: "24 años", anio: 1906, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Carbonero", alfabetismo: "" },
         integrantes: [
-          { nombre: "Candelaria Hernández De Hernández", sexo: "Mujer", edad: "23 años", anio: 1907, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Queaceres domesticos", alfabetismo: "" },
+          { nombre: "Candelaria Hernández De Hernández", sexo: "Mujer", edad: "23 años", anio: 1907, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Quehaceres domésticos", alfabetismo: "" },
           { nombre: "Pablo Hernández Hernández", sexo: "Hombre", edad: "2 años", anio: 1928, estadoCivil: "", actividad: "", alfabetismo: "" },
           { nombre: "Teodoro Hernández Hernández", sexo: "Hombre", edad: "Menor de 1 año", anio: 1930, estadoCivil: "", actividad: "", alfabetismo: "" }
         ]
       },
       {
-        pagina: 1,
         jefe: { nombre: "Sibriano Hernández", sexo: "Hombre", edad: "36 años", anio: 1894, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Carbonero", alfabetismo: "" },
         integrantes: [
-          { nombre: "Cesilia Hernández De Hernández", sexo: "Mujer", edad: "30 años", anio: 1900, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Queaceres domesticos", alfabetismo: "" }
+          { nombre: "Cesilia Hernández De Hernández", sexo: "Mujer", edad: "30 años", anio: 1900, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Quehaceres domésticos", alfabetismo: "" }
         ]
       },
       {
-        pagina: 1,
         jefe: { nombre: "Margarito González", sexo: "Hombre", edad: "47 años", anio: 1883, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Jornalero de campo", alfabetismo: "Sabe leer y escribir" },
         integrantes: [
-          { nombre: "Emilia Gutierrez De González", sexo: "Mujer", edad: "36 años", anio: 1894, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Queaceres domesticos", alfabetismo: "" },
-          { nombre: "Cristina González Gutierrez", sexo: "Mujer", edad: "18 años", anio: 1912, estadoCivil: "Soltero", actividad: "Queaceres domesticos", alfabetismo: "Sabe leer y escribir" },
+          { nombre: "Emilia Gutierrez De González", sexo: "Mujer", edad: "36 años", anio: 1894, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Quehaceres domésticos", alfabetismo: "" },
+          { nombre: "Cristina González Gutierrez", sexo: "Mujer", edad: "18 años", anio: 1912, estadoCivil: "Soltero", actividad: "Quehaceres domésticos", alfabetismo: "Sabe leer y escribir" },
           { nombre: "Refugio Gonsález Gutierrez", sexo: "Hombre", edad: "17 años", anio: 1913, estadoCivil: "Soltero", actividad: "Jornalero de campo", alfabetismo: "Sabe leer y escribir" },
           { nombre: "Soledad González Gutierrez", sexo: "Mujer", edad: "15 años", anio: 1915, estadoCivil: "Soltero", actividad: "Escolar", alfabetismo: "Sabe leer y escribir" },
           { nombre: "Guadalupe González Gutierrez", sexo: "Mujer", edad: "12 años", anio: 1918, estadoCivil: "Soltero", actividad: "Escolar", alfabetismo: "Sabe leer y escribir" },
@@ -313,10 +379,9 @@
         ]
       },
       {
-        pagina: 1,
         jefe: { nombre: "José Martinez", sexo: "Hombre", edad: "37 años", anio: 1893, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Carpintero", alfabetismo: "Sabe leer y escribir" },
         integrantes: [
-          { nombre: "Tomasa Lara De Martinez", sexo: "Mujer", edad: "29 años", anio: 1901, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Queaceres domesticos", alfabetismo: "" },
+          { nombre: "Tomasa Lara De Martinez", sexo: "Mujer", edad: "29 años", anio: 1901, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Quehaceres domésticos", alfabetismo: "" },
           { nombre: "Arnulfo Martinez Lara", sexo: "Hombre", edad: "13 años", anio: 1917, estadoCivil: "Soltero", actividad: "Escolar", alfabetismo: "Sabe leer y escribir" },
           { nombre: "Francisca Martinez Lara", sexo: "Mujer", edad: "10 años", anio: 1920, estadoCivil: "", actividad: "", alfabetismo: "" },
           { nombre: "María Martinez Lara", sexo: "Mujer", edad: "6 años", anio: 1924, estadoCivil: "", actividad: "", alfabetismo: "" },
@@ -325,17 +390,15 @@
         ]
       },
       {
-        pagina: 1,
         jefe: { nombre: "Guadalupe De La Cerda", sexo: "Hombre", edad: "64 años", anio: 1866, estadoCivil: "Soltero", actividad: "Jornalero de campo", alfabetismo: "" },
         integrantes: [
-          { nombre: "Valentina De La Cerda", sexo: "Mujer", edad: "62 años", anio: 1868, estadoCivil: "Soltero", actividad: "Queaceres domesticos", alfabetismo: "" }
+          { nombre: "Valentina De La Cerda", sexo: "Mujer", edad: "62 años", anio: 1868, estadoCivil: "Soltero", actividad: "Quehaceres domésticos", alfabetismo: "" }
         ]
       },
       {
-        pagina: 1,
         jefe: { nombre: "Modesto Hernández", sexo: "Hombre", edad: "50 años", anio: 1880, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Agricultor", alfabetismo: "Sabe leer y escribir" },
         integrantes: [
-          { nombre: "Anita Martinez De Hernández", sexo: "Mujer", edad: "50 años", anio: 1880, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Queaceres domesticos", alfabetismo: "Sabe leer y escribir" },
+          { nombre: "Anita Martinez De Hernández", sexo: "Mujer", edad: "50 años", anio: 1880, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Quehaceres domésticos", alfabetismo: "Sabe leer y escribir" },
           { nombre: "Daniel Hernández Martinez", sexo: "Hombre", edad: "19 años", anio: 1911, estadoCivil: "Soltero", actividad: "Agricultor", alfabetismo: "Sabe leer y escribir" },
           { nombre: "José Hernández Martinez", sexo: "Hombre", edad: "16 años", anio: 1914, estadoCivil: "Soltero", actividad: "Agricultor", alfabetismo: "Sabe leer y escribir" },
           { nombre: "Guadalupe Hernández Martinez", sexo: "Mujer", edad: "13 años", anio: 1917, estadoCivil: "Soltero", actividad: "Escolar", alfabetismo: "Sabe leer y escribir" },
@@ -343,17 +406,15 @@
         ]
       },
       {
-        pagina: 1,
         jefe: { nombre: "Salome Vázquez", sexo: "Hombre", edad: "51 años", anio: 1879, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Agricultor", alfabetismo: "Sabe leer y escribir" },
         integrantes: [
-          { nombre: "Selerina Diaz De Vázques", sexo: "Mujer", edad: "25 años", anio: 1905, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Queaceres domesticos", alfabetismo: "Sabe leer y escribir" },
+          { nombre: "Selerina Diaz De Vázques", sexo: "Mujer", edad: "25 años", anio: 1905, estadoCivil: "Casado por lo Civil y la Iglesia", actividad: "Quehaceres domésticos", alfabetismo: "Sabe leer y escribir" },
           { nombre: "Lazaro Vázquez Díaz", sexo: "Hombre", edad: "16 años", anio: 1914, estadoCivil: "Soltero", actividad: "Agricultor", alfabetismo: "" },
           { nombre: "Nicolaza Vazques Díaz", sexo: "Mujer", edad: "4 años", anio: 1926, estadoCivil: "", actividad: "", alfabetismo: "" }
         ]
       }
     ];
 
-    // Generar etiquetas visuales para cada persona
     function construirEtiquetas(persona) {
       var html = '';
       if (persona.actividad) {
@@ -368,13 +429,22 @@
       return html ? `<div>${html}</div>` : '';
     }
 
-    // Renderizar la lista lateral de familias
-    function renderizarLista(familias) {
+    function limpiarFiltros() {
+      document.getElementById('inputBuscador').value = '';
+      document.getElementById('filtroOficio').value = '';
+      filtrarCenso();
+    }
+
+    function renderizarPorFamilias(familias) {
       var contenedor = document.getElementById('listaCenso');
+      var bannerCount = document.getElementById('resultCount');
       contenedor.innerHTML = '';
 
+      var totalPersonasVisibles = familias.reduce(function(acc, f) { return acc + 1 + f.integrantes.length; }, 0);
+      bannerCount.textContent = `Mostrando ${familias.length} familias (${totalPersonasVisibles} personas)`;
+
       if (familias.length === 0) {
-        contenedor.innerHTML = '<p style="text-align:center; color:#777; font-size:0.9em; margin-top:20px;">No se encontraron coincidencias con ese criterio.</p>';
+        contenedor.innerHTML = '<p style="text-align:center; color:#777; font-size:0.9em; margin-top:20px;">No se encontraron coincidencias en San Francisco de Asís.</p>';
         return;
       }
 
@@ -386,8 +456,8 @@
         var htmlFam = `
           <div class="family-group">
             <div class="family-head ${claseHead}">
-              ${icono} ${fam.jefe.nombre} 
-              <div class="person-meta">${fam.jefe.edad} (Nac. ${fam.jefe.anio}) &bull; Pág. ${fam.pagina}</div>
+              ${icono} ${fam.jefe.nombre}
+              <div class="person-meta">${fam.jefe.edad} (Nac. ${fam.jefe.anio}) &bull; Jefe(a) de familia</div>
               ${construirEtiquetas(fam.jefe)}
             </div>
         `;
@@ -406,56 +476,117 @@
       });
     }
 
-    // Filtrar habitantes por texto y por oficio
-    function filtrarHabitantes() {
+    function renderizarPorIndividuos(personasLista, oficioSel) {
+      var contenedor = document.getElementById('listaCenso');
+      var bannerCount = document.getElementById('resultCount');
+      contenedor.innerHTML = '';
+
+      bannerCount.textContent = `${personasLista.length} persona(s) con oficio: ${oficioSel}`;
+
+      if (personasLista.length === 0) {
+        contenedor.innerHTML = '<p style="text-align:center; color:#777; font-size:0.9em; margin-top:20px;">No se encontraron personas con ese oficio.</p>';
+        return;
+      }
+
+      personasLista.forEach(function(item) {
+        var p = item.persona;
+        var icono = p.sexo === "Hombre" ? "👨" : "👩";
+        var rolTexto = item.esJefe ? "Jefe(a) de familia" : `Hogar de ${item.jefeNombre}`;
+
+        contenedor.innerHTML += `
+          <div class="person-card">
+            <div class="person-card-name">${icono} ${p.nombre}</div>
+            <div class="person-card-sub">${p.edad} (Nac. ${p.anio}) &bull; ${rolTexto}</div>
+            ${construirEtiquetas(p)}
+          </div>
+        `;
+      });
+    }
+
+    function filtrarCenso() {
       var texto = document.getElementById('inputBuscador').value.toLowerCase();
       var oficio = document.getElementById('filtroOficio').value;
 
+      var hayFiltros = Boolean(texto || oficio);
+      document.getElementById('btnLimpiar').style.display = hayFiltros ? 'inline' : 'none';
+
+      // MODO 1: Si se elige un oficio específico, listar directamente a las PERSONAS que ejercen ese oficio
+      if (oficio) {
+        var personasCoincidentes = [];
+        familiasSanFrancisco.forEach(function(fam) {
+          var miembros = [{ persona: fam.jefe, esJefe: true }].concat(
+            fam.integrantes.map(function(m) { return { persona: m, esJefe: false }; })
+          );
+
+          miembros.forEach(function(m) {
+            var p = m.persona;
+            var coincideOficio = p.actividad && p.actividad.toLowerCase() === oficio.toLowerCase();
+            var coincideTexto = !texto || (
+              p.nombre.toLowerCase().includes(texto) ||
+              String(p.anio).includes(texto) ||
+              (p.estadoCivil && p.estadoCivil.toLowerCase().includes(texto))
+            );
+
+            if (coincideOficio && coincideTexto) {
+              personasCoincidentes.push({
+                jefeNombre: fam.jefe.nombre,
+                esJefe: m.esJefe,
+                persona: p
+              });
+            }
+          });
+        });
+
+        renderizarPorIndividuos(personasCoincidentes, oficio);
+        return;
+      }
+
+      // MODO 2: Vista agrupada por familias
       var familiasFiltradas = familiasSanFrancisco.filter(function(fam) {
         var personas = [fam.jefe].concat(fam.integrantes);
 
-        var coincideTexto = !texto || personas.some(function(p) {
+        return !texto || personas.some(function(p) {
           return p.nombre.toLowerCase().includes(texto) ||
                  String(p.anio).includes(texto) ||
-                 p.actividad.toLowerCase().includes(texto) ||
-                 p.estadoCivil.toLowerCase().includes(texto);
+                 (p.actividad && p.actividad.toLowerCase().includes(texto)) ||
+                 (p.estadoCivil && p.estadoCivil.toLowerCase().includes(texto));
         });
-
-        var coincideOficio = !oficio || personas.some(function(p) {
-          return p.actividad === oficio;
-        });
-
-        return coincideTexto && coincideOficio;
       });
 
-      renderizarLista(familiasFiltradas);
+      renderizarPorFamilias(familiasFiltradas);
     }
 
-    // Renderizado inicial
-    renderizarLista(familiasSanFrancisco);
+    // 1. Renderizar lista inicial por familias
+    renderizarPorFamilias(familiasSanFrancisco);
 
-    // Agregar marcador en el mapa para San Francisco de Asís
-    var marker = L.marker(coordsSanFrancisco).addTo(map);
-    
-    var popupContent = `
-      <div class="popup-censo">
-        <h3>San Francisco de Asís</h3>
-        <p><b>Censo 1930:</b> Página 1 de 15 (en captura)</p>
-        <p><b>Población registrada:</b> 50 habitantes (12 familias)</p>
-        <p><b>Oficios principales:</b> Jornaleros (6), Agricultores (5), Carboneros (4), Carpinteros (2).</p>
-        <hr>
-        <small>Usa el panel lateral para buscar apellidos, oficios o consultar el año de nacimiento de cada habitante.</small>
-      </div>
-    `;
+    // 2. Inicializar mapa Leaflet
+    if (typeof L !== 'undefined') {
+      map = L.map('mapa').setView(coordsSanFrancisco, 15);
 
-    marker.bindPopup(popupContent).openPopup();
-    
-    marker.bindTooltip("San Francisco de Asís", {
-      permanent: true,
-      direction: 'top',
-      className: 'etiqueta-comunidad',
-      offset: [0, -10]
-    });
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Investigación Censo 1930',
+        maxZoom: 18
+      }).addTo(map);
+
+      var marker = L.marker(coordsSanFrancisco).addTo(map);
+      marker.bindPopup(`
+        <div class="popup-censo">
+          <h3>San Francisco de Asís</h3>
+          <p><b>Categoría:</b> Cabecera Parroquial</p>
+          <p><b>Censo 1930 (Pág. 1):</b> 50 habitantes (12 familias)</p>
+          <p><b>Alfabetismo:</b> 36% (18 de 50 personas)</p>
+        </div>
+      `).openPopup();
+
+      marker.bindTooltip("San Francisco de Asís (1930)", {
+        permanent: true,
+        direction: 'top',
+        className: 'etiqueta-comunidad',
+        offset: [0, -10]
+      });
+
+      setTimeout(function() { map.invalidateSize(); }, 200);
+    }
   </script>
 
 </body>
