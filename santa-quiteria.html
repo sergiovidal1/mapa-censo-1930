@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Santa Quiteria | Censo 1930 - Especial San Francisco de Asís</title>
+  
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Panel Lateral (Sidebar) */
+    #sidebar {
+      width: 400px;
+      background-color: #f8f9fa;
+      border-right: 1px solid #dee2e6;
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+      box-shadow: 2px 0 6px rgba(0,0,0,0.12);
+    }
+    .nav-back {
+      background-color: #1f1a17;
+      padding: 6px 15px;
+      font-size: 0.78em;
+      display: flex;
+      justify-content: space-between;
+    }
+    .nav-back a {
+      color: #f3d9a4;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .nav-back a:hover {
+      text-decoration: underline;
+    }
+    .header-sidebar {
+      background-color: #8b0000;
+      color: white;
+      padding: 14px 15px;
+    }
+    .header-sidebar h2 {
+      margin: 0 0 3px 0;
+      font-size: 1.25em;
+    }
+    .header-sidebar p {
+      margin: 0;
+      font-size: 0.8em;
+      opacity: 0.9;
+    }
+    .stats-container {
+      display: flex;
+      background-color: #6b0000;
+      padding: 9px 10px;
+      color: white;
+      text-align: center;
+      border-bottom: 2px solid #c5a059;
+    }
+    .stat-box {
+      flex: 1;
+      border-right: 1px solid rgba(255,255,255,0.15);
+    }
+    .stat-box:last-child {
+      border-right: none;
+    }
+    .stat-number {
+      font-size: 1.15em;
+      font-weight: bold;
+      color: #f3d9a4;
+    }
+    .stat-label {
+      font-size: 0.68em;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+    .editorial-note {
+      background-color: #fdfbf7;
+      border-bottom: 1px solid #e5dec9;
+      padding: 10px 15px;
+      font-size: 0.8em;
+      color: #4a3f35;
+      line-height: 1.4;
+    }
+    .search-box {
+      padding: 10px 15px;
+      background-color: #e9ecef;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-bottom: 1px solid #dee2e6;
+    }
+    .search-box input, .search-box select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+      font-size: 0.86em;
+      background-color: white;
+    }
+    .result-banner {
+      background-color: #fdfbf7;
+      border-bottom: 1px solid #e5dec9;
+      padding: 6px 15px;
+      font-size: 0.78em;
+      color: #4a3f35;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-clear {
+      background: none;
+      border: none;
+      color: #8b0000;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.95em;
+      padding: 0;
+    }
+    .btn-clear:hover {
+      text-decoration: underline;
+    }
+    .list-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 15px;
+    }
+    .family-group {
+      background-color: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      margin-bottom: 11px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .family-head {
+      font-weight: bold;
+      font-size: 0.94em;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #f0f0f0;
+      margin-bottom: 6px;
+    }
+    .family-head.hombre { color: #1f618d; }
+    .family-head.mujer { color: #7d3c98; }
+
+    .person-meta {
+      font-size: 0.76em;
+      color: #666;
+      font-weight: normal;
+      margin-top: 2px;
+    }
+    .member-item {
+      font-size: 0.83em;
+      color: #333;
+      padding: 5px 0;
+      border-bottom: 1px dashed #f3f3f3;
+    }
+    .member-item:last-child {
+      border-bottom: none;
+    }
+
+    /* Tarjeta de directorio individual por oficio */
+    .person-card {
+      background-color: white;
+      border: 1px solid #dfd8cc;
+      border-left: 4px solid #2c3e50;
+      border-radius: 6px;
+      margin-bottom: 9px;
+      padding: 9px 12px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .person-card-name {
+      font-weight: bold;
+      font-size: 0.92em;
+      color: #1f1a17;
+      margin-bottom: 2px;
+    }
+    .person-card-sub {
+      font-size: 0.78em;
+      color: #555;
+      margin-bottom: 4px;
+    }
+
+    /* Etiquetas históricas */
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 0.72em;
+      margin-right: 4px;
+      margin-top: 2px;
+    }
+    .badge-oficio {
+      background-color: #eef2f7;
+      color: #2c3e50;
+      border: 1px solid #d5dce4;
+    }
+    .badge-leer {
+      background-color: #e8f8f5;
+      color: #117864;
+      border: 1px solid #a3e4d7;
+    }
+    .badge-civil {
+      background-color: #fef9e7;
+      color: #7d6608;
+      border: 1px solid #f9e79f;
+    }
+
+    /* Mapa */
+    #mapa {
+      flex: 1;
+      height: 100%;
+      background-color: #e5e3df;
+    }
+
+    /* Popups y Tooltips */
+    .popup-censo {
+      max-width: 260px;
+      line-height: 1.4;
+    }
+    .popup-censo h3 {
+      margin: 0 0 5px 0;
+      color: #8b0000;
+    }
+    .etiqueta-comunidad {
+      background-color: #1f1a17;
+      color: #f3d9a4;
+      border: 1px solid #c5a059;
+      font-weight: bold;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Panel lateral -->
+  <div id="sidebar">
+    <div class="nav-back">
+      <a href="index.html">&larr; Portada del especial</a>
+      <a href="mapa-general.html">Mapa Matriz &rarr;</a>
+    </div>
+    <div class="header-sidebar">
+      <h2>Ranchería Santa Quiteria (1930)</h2>
+      <p>Parroquia de San Francisco de Asís, Jalisco</p>
+    </div>
+    
+    <div class="stats-container">
+      <div class="stat-box">
+        <div class="stat-number">153</div>
+        <div class="stat-label">Habitantes</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">30</div>
+        <div class="stat-label">Familias</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">24%</div>
+        <div class="stat-label">Alfabetismo</div>
+      </div>
+    </div>
+
+    <div class="editorial-note">
+      <strong>Nota microhistórica:</strong> Comunidad dedicada a la agricultura (46 agricultores) y la arriería (4 arrieros). De sus 153 habitantes, 37 sabían leer o escribir (24%: 32 leían y escribían, 5 solo leían), y 7 hogares tenían jefatura femenina.
+    </div>
+
+    <div class="search-box">
+      <input type="text" id="inputBuscador" placeholder="Buscar apellido, nombre, año o estado civil..." onkeyup="filtrarCenso()">
+      <select id="filtroOficio" onchange="filtrarCenso()">
+        <option value="">Vista por familias (Todos los oficios)</option>
+        <option value="Quehaceres domésticos">🛠️ Quehaceres domésticos (55)</option>
+        <option value="Agricultor">🛠️ Agricultor (46)</option>
+        <option value="Arriero">🛠️ Arriero (4)</option>
+      </select>
+    </div>
+
+    <div class="result-banner" id="resultBanner">
+      <span id="resultCount">Mostrando 30 familias (153 personas)</span>
+      <button class="btn-clear" id="btnLimpiar" style="display:none;" onclick="limpiarFiltros()">Limpiar filtros</button>
+    </div>
+
+    <div class="list-container" id="listaCenso">
+      <!-- Se genera dinámicamente con JS -->
+    </div>
+
+    <div style="padding: 9px; font-size: 0.72em; text-align: center; color: #666; border-top: 1px solid #ddd; background: #fff;">
+      © 2026 Sergio Vidal — Especial de Periodismo Digital (Censo 1930).<br>
+      Licencia CC BY-NC-ND 4.0. Prohibida su reproducción sin citar al autor.
+    </div>
+  </div>
+
+  <!-- Contenedor del Mapa -->
+  <div id="mapa"></div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    var coordsSantaQuiteria = [20.61336, -102.54725];
+    var map = null;
+
+    var familiasSantaQuiteria = [{"jefe": {"nombre": "MA Gregoria Angulo", "sexo": "Mujer", "edad": "44 años", "anio": 1886, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, "integrantes": [{"nombre": "Ramon Diaz", "sexo": "Hombre", "edad": "25 años", "anio": 1905, "estadoCivil": "Soltero", "actividad": "Agricultor", "alfabetismo": ""}, {"nombre": "MA Carmen Diaz", "sexo": "Mujer", "edad": "19 años", "anio": 1911, "estadoCivil": "Soltero", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "MA Soledad Diaz", "sexo": "Mujer", "edad": "17 años", "anio": 1913, "estadoCivil": "Soltero", "actividad": "Quehaceres domésticos", "alfabetismo": "Sabe leer y escribir"}, {"nombre": "Manuel Diaz", "sexo": "Hombre", "edad": "14 años", "anio": 1916, "estadoCivil": "", "actividad": "", "alfabetismo": "Sabe leer y escribir"}]}, {"jefe": {"nombre": "Pablo Diaz", "sexo": "Hombre", "edad": "29 años", "anio": 1901, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Agricultor", "alfabetismo": ""}, "integrantes": [{"nombre": "MA Rafaela Chavarín", "sexo": "Mujer", "edad": "20 años", "anio": 1910, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Quehaceres domésticos", "alfabetismo": "Sabe leer y escribir"}, {"nombre": "MA Refugio Diaz", "sexo": "Mujer", "edad": "4 años", "anio": 1926, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "MA Magdalena Diaz", "sexo": "Mujer", "edad": "2 años", "anio": 1928, "estadoCivil": "", "actividad": "", "alfabetismo": ""}]}, {"jefe": {"nombre": "Casimiro Diaz", "sexo": "Hombre", "edad": "32 años", "anio": 1898, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Agricultor", "alfabetismo": ""}, "integrantes": [{"nombre": "Tomasa Diaz", "sexo": "Mujer", "edad": "24 años", "anio": 1906, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "MA Francisca Diaz", "sexo": "Mujer", "edad": "7 años", "anio": 1923, "estadoCivil": "", "actividad": "", "alfabetismo": ""}]}, {"jefe": {"nombre": "Evaristo Diaz", "sexo": "Hombre", "edad": "23 años", "anio": 1907, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Agricultor", "alfabetismo": ""}, "integrantes": [{"nombre": "MA Socorro Plasencia", "sexo": "Mujer", "edad": "18 años", "anio": 1912, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Quehaceres domésticos", "alfabetismo": ""}]}, {"jefe": {"nombre": "MA Cruz Becerra", "sexo": "Mujer", "edad": "75 años", "anio": 1855, "estadoCivil": "Viudo", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, "integrantes": [{"nombre": "José Reyes Diaz", "sexo": "Hombre", "edad": "20 años", "anio": 1910, "estadoCivil": "Soltero", "actividad": "Agricultor", "alfabetismo": "Sabe leer y escribir"}, {"nombre": "Eulalia Diaz", "sexo": "Mujer", "edad": "18 años", "anio": 1912, "estadoCivil": "Soltero", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "Vicente Diaz", "sexo": "Hombre", "edad": "14 años", "anio": 1916, "estadoCivil": "Soltero", "actividad": "Agricultor", "alfabetismo": "Sabe leer y escribir"}]}, {"jefe": {"nombre": "Maximina Becerra", "sexo": "Mujer", "edad": "32 años", "anio": 1898, "estadoCivil": "Viudo", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, "integrantes": [{"nombre": "Antonio Diaz", "sexo": "Hombre", "edad": "11 años", "anio": 1919, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "Miguel Diaz", "sexo": "Hombre", "edad": "2 años", "anio": 1928, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "MA Dionisia Diaz", "sexo": "Mujer", "edad": "14 años", "anio": 1916, "estadoCivil": "Soltero", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "MA Refugio Diaz", "sexo": "Mujer", "edad": "8 años", "anio": 1922, "estadoCivil": "", "actividad": "", "alfabetismo": ""}]}, {"jefe": {"nombre": "J Trinidad Murillo", "sexo": "Hombre", "edad": "61 años", "anio": 1869, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Arriero", "alfabetismo": ""}, "integrantes": [{"nombre": "MA Natividad Diaz", "sexo": "Mujer", "edad": "36 años", "anio": 1894, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "Viviano Murillo", "sexo": "Hombre", "edad": "23 años", "anio": 1907, "estadoCivil": "Soltero", "actividad": "Agricultor", "alfabetismo": "Sabe leer y escribir"}, {"nombre": "Francisco Murillo", "sexo": "Hombre", "edad": "20 años", "anio": 1910, "estadoCivil": "Soltero", "actividad": "Agricultor", "alfabetismo": ""}, {"nombre": "Sebastián Murillo", "sexo": "Hombre", "edad": "14 años", "anio": 1916, "estadoCivil": "", "actividad": "Agricultor", "alfabetismo": ""}, {"nombre": "MA Refugio Murillo", "sexo": "Mujer", "edad": "25 años", "anio": 1905, "estadoCivil": "Soltero", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "Atanasia Murillo", "sexo": "Mujer", "edad": "18 años", "anio": 1912, "estadoCivil": "Soltero", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "MA Isabel Murillo", "sexo": "Mujer", "edad": "10 años", "anio": 1920, "estadoCivil": "", "actividad": "", "alfabetismo": ""}]}, {"jefe": {"nombre": "MA Felipa Martínez", "sexo": "Mujer", "edad": "48 años", "anio": 1882, "estadoCivil": "Viudo", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, "integrantes": [{"nombre": "Dominga Becerra", "sexo": "Mujer", "edad": "36 años", "anio": 1894, "estadoCivil": "Soltero", "actividad": "Quehaceres domésticos", "alfabetismo": "Sabe leer y escribir"}, {"nombre": "María Carrilla", "sexo": "Mujer", "edad": "9 años", "anio": 1921, "estadoCivil": "", "actividad": "", "alfabetismo": ""}]}, {"jefe": {"nombre": "Pedro Torrez", "sexo": "Hombre", "edad": "27 años", "anio": 1903, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Agricultor", "alfabetismo": ""}, "integrantes": [{"nombre": "Juana Angulo", "sexo": "Mujer", "edad": "25 años", "anio": 1905, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "MA Francisca Torrez", "sexo": "Mujer", "edad": "3 años", "anio": 1927, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "Victoria Torrez", "sexo": "Mujer", "edad": "Menor de 1 año", "anio": 1930, "estadoCivil": "", "actividad": "", "alfabetismo": ""}]}, {"jefe": {"nombre": "Rafael De La Cerda", "sexo": "Hombre", "edad": "46 años", "anio": 1884, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Arriero", "alfabetismo": ""}, "integrantes": [{"nombre": "Cecilia Diaz", "sexo": "Mujer", "edad": "38 años", "anio": 1892, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "Nasaria De La Cerda", "sexo": "Mujer", "edad": "17 años", "anio": 1913, "estadoCivil": "Soltero", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "José Jesús De La Cerda", "sexo": "Hombre", "edad": "16 años", "anio": 1914, "estadoCivil": "Soltero", "actividad": "Arriero", "alfabetismo": ""}, {"nombre": "Bartolo De La Cerda", "sexo": "Hombre", "edad": "14 años", "anio": 1916, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "Francisco De La Cerda", "sexo": "Hombre", "edad": "8 años", "anio": 1922, "estadoCivil": "", "actividad": "", "alfabetismo": ""}]}, {"jefe": {"nombre": "Brígido Aceves", "sexo": "Hombre", "edad": "54 años", "anio": 1876, "estadoCivil": "Viudo", "actividad": "Agricultor", "alfabetismo": "Sabe leer y escribir"}, "integrantes": [{"nombre": "J Jesús Aceves", "sexo": "Hombre", "edad": "26 años", "anio": 1904, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Agricultor", "alfabetismo": "Sabe leer y escribir"}, {"nombre": "MA Altagracia Hernández", "sexo": "Mujer", "edad": "24 años", "anio": 1906, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Quehaceres domésticos", "alfabetismo": "Sabe leer y escribir"}, {"nombre": "J Pilar Aceves", "sexo": "Hombre", "edad": "25 años", "anio": 1905, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Agricultor", "alfabetismo": "Solo sabe leer"}, {"nombre": "María Iñiguez", "sexo": "Mujer", "edad": "22 años", "anio": 1908, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "Francisco Aceves", "sexo": "Hombre", "edad": "6 años", "anio": 1924, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "Filemón Aceves", "sexo": "Hombre", "edad": "1 año", "anio": 1929, "estadoCivil": "", "actividad": "", "alfabetismo": ""}]}, {"jefe": {"nombre": "Marta Herrera", "sexo": "Mujer", "edad": "60 años", "anio": 1870, "estadoCivil": "Viudo", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, "integrantes": [{"nombre": "Magdaleno Pedrosa", "sexo": "Hombre", "edad": "30 años", "anio": 1900, "estadoCivil": "Soltero", "actividad": "Agricultor", "alfabetismo": ""}]}, {"jefe": {"nombre": "Marcelino Flores", "sexo": "Hombre", "edad": "45 años", "anio": 1885, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Agricultor", "alfabetismo": "Sabe leer y escribir"}, "integrantes": [{"nombre": "Clara Vázquez", "sexo": "Mujer", "edad": "36 años", "anio": 1894, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "Jacinto Flores", "sexo": "Hombre", "edad": "10 años", "anio": 1920, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "Antonio Flores", "sexo": "Hombre", "edad": "8 años", "anio": 1922, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "Beatriz Flores", "sexo": "Mujer", "edad": "16 años", "anio": 1914, "estadoCivil": "Soltero", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "María Soledad Flores", "sexo": "Mujer", "edad": "18 años", "anio": 1912, "estadoCivil": "Soltero", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "Socorro Flores", "sexo": "Mujer", "edad": "8 años", "anio": 1922, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "María Flores", "sexo": "Mujer", "edad": "6 años", "anio": 1924, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "María Cruz Flores", "sexo": "Mujer", "edad": "24 años", "anio": 1906, "estadoCivil": "Soltero", "actividad": "Quehaceres domésticos", "alfabetismo": ""}]}, {"jefe": {"nombre": "Julio Martínez", "sexo": "Hombre", "edad": "60 años", "anio": 1870, "estadoCivil": "Viudo", "actividad": "Agricultor", "alfabetismo": ""}, "integrantes": [{"nombre": "Vitoriano Martínez", "sexo": "Hombre", "edad": "20 años", "anio": 1910, "estadoCivil": "Soltero", "actividad": "Agricultor", "alfabetismo": ""}, {"nombre": "J Guadalupe Martínez", "sexo": "Hombre", "edad": "19 años", "anio": 1911, "estadoCivil": "Soltero", "actividad": "Agricultor", "alfabetismo": ""}, {"nombre": "Rafael Martínez", "sexo": "Hombre", "edad": "14 años", "anio": 1916, "estadoCivil": "", "actividad": "Agricultor", "alfabetismo": ""}, {"nombre": "Alvino Martínez", "sexo": "Hombre", "edad": "16 años", "anio": 1914, "estadoCivil": "Soltero", "actividad": "Agricultor", "alfabetismo": ""}, {"nombre": "María Ignacia Martínez", "sexo": "Mujer", "edad": "22 años", "anio": 1908, "estadoCivil": "Soltero", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "María Petra Martínez", "sexo": "Mujer", "edad": "24 años", "anio": 1906, "estadoCivil": "Soltero", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "María Martínez", "sexo": "Mujer", "edad": "4 años", "anio": 1926, "estadoCivil": "", "actividad": "", "alfabetismo": ""}]}, {"jefe": {"nombre": "Pío Martínez", "sexo": "Hombre", "edad": "26 años", "anio": 1904, "estadoCivil": "Casado por lo Civil", "actividad": "Agricultor", "alfabetismo": "Sabe leer y escribir"}, "integrantes": [{"nombre": "María Guadalupe Cortez", "sexo": "Mujer", "edad": "26 años", "anio": 1904, "estadoCivil": "Casado por lo Civil", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "María Martínez", "sexo": "Mujer", "edad": "Menor de 1 año", "anio": 1930, "estadoCivil": "", "actividad": "", "alfabetismo": ""}]}, {"jefe": {"nombre": "Agapito Angulo", "sexo": "Hombre", "edad": "35 años", "anio": 1895, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Agricultor", "alfabetismo": ""}, "integrantes": [{"nombre": "Margarita Arámbula", "sexo": "Mujer", "edad": "33 años", "anio": 1897, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "MA Modesta Angulo", "sexo": "Mujer", "edad": "18 años", "anio": 1912, "estadoCivil": "Soltero", "actividad": "Quehaceres domésticos", "alfabetismo": "Sabe leer y escribir"}, {"nombre": "María Francisca Hernández", "sexo": "Mujer", "edad": "34 años", "anio": 1896, "estadoCivil": "Viudo", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "Josefa Angulo", "sexo": "Mujer", "edad": "18 años", "anio": 1912, "estadoCivil": "Soltero", "actividad": "Quehaceres domésticos", "alfabetismo": "Sabe leer y escribir"}, {"nombre": "Pedro Angulo", "sexo": "Hombre", "edad": "15 años", "anio": 1915, "estadoCivil": "", "actividad": "Agricultor", "alfabetismo": ""}, {"nombre": "Manuel Angulo", "sexo": "Hombre", "edad": "12 años", "anio": 1918, "estadoCivil": "", "actividad": "Agricultor", "alfabetismo": ""}]}, {"jefe": {"nombre": "Carlos Hernández", "sexo": "Hombre", "edad": "36 años", "anio": 1894, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Agricultor", "alfabetismo": "Solo sabe leer"}, "integrantes": [{"nombre": "Amada Hernández", "sexo": "Mujer", "edad": "23 años", "anio": 1907, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Quehaceres domésticos", "alfabetismo": "Sabe leer y escribir"}, {"nombre": "J Isabel Hernández", "sexo": "Hombre", "edad": "1 año", "anio": 1929, "estadoCivil": "", "actividad": "", "alfabetismo": ""}]}, {"jefe": {"nombre": "Lázaro Angulo", "sexo": "Hombre", "edad": "50 años", "anio": 1880, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Agricultor", "alfabetismo": ""}, "integrantes": [{"nombre": "María Isidora Gutiérrez", "sexo": "Mujer", "edad": "33 años", "anio": 1897, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "Josemaría Angulo", "sexo": "Hombre", "edad": "25 años", "anio": 1905, "estadoCivil": "Soltero", "actividad": "Agricultor", "alfabetismo": "Sabe leer y escribir"}, {"nombre": "María Guadalupe Angulo", "sexo": "Mujer", "edad": "12 años", "anio": 1918, "estadoCivil": "", "actividad": "Quehaceres domésticos", "alfabetismo": "Sabe leer y escribir"}, {"nombre": "María Esperanza Angulo", "sexo": "Mujer", "edad": "8 años", "anio": 1922, "estadoCivil": "", "actividad": "", "alfabetismo": ""}]}, {"jefe": {"nombre": "German Angulo", "sexo": "Hombre", "edad": "60 años", "anio": 1870, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Agricultor", "alfabetismo": ""}, "integrantes": [{"nombre": "Petra Martínez", "sexo": "Mujer", "edad": "45 años", "anio": 1885, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "Rito Angulo", "sexo": "Hombre", "edad": "29 años", "anio": 1901, "estadoCivil": "Soltero", "actividad": "Agricultor", "alfabetismo": ""}, {"nombre": "María Santos Angulo", "sexo": "Mujer", "edad": "19 años", "anio": 1911, "estadoCivil": "Soltero", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "J Francisco Angulo", "sexo": "Hombre", "edad": "21 años", "anio": 1909, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Agricultor", "alfabetismo": ""}, {"nombre": "María Felipa Sánchez", "sexo": "Mujer", "edad": "18 años", "anio": 1912, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Quehaceres domésticos", "alfabetismo": "Sabe leer y escribir"}]}, {"jefe": {"nombre": "Ignacio Hernández", "sexo": "Hombre", "edad": "38 años", "anio": 1892, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Agricultor", "alfabetismo": "Sabe leer y escribir"}, "integrantes": [{"nombre": "Manuela Angulo", "sexo": "Mujer", "edad": "28 años", "anio": 1902, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Quehaceres domésticos", "alfabetismo": "Solo sabe leer"}, {"nombre": "Antonio Hernández", "sexo": "Hombre", "edad": "7 años", "anio": 1923, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "Enrique Hernández", "sexo": "Hombre", "edad": "1 año", "anio": 1929, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "María Francisca Hernández", "sexo": "Mujer", "edad": "6 años", "anio": 1924, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "María Tomasa Hernández", "sexo": "Mujer", "edad": "5 años", "anio": 1925, "estadoCivil": "", "actividad": "", "alfabetismo": ""}]}, {"jefe": {"nombre": "José De Loza", "sexo": "Hombre", "edad": "61 años", "anio": 1869, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Arriero", "alfabetismo": ""}, "integrantes": [{"nombre": "Paula Arámbula", "sexo": "Mujer", "edad": "50 años", "anio": 1880, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "", "alfabetismo": "Solo sabe leer"}]}, {"jefe": {"nombre": "Miguel Angulo", "sexo": "Hombre", "edad": "34 años", "anio": 1896, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Agricultor", "alfabetismo": ""}, "integrantes": [{"nombre": "MA Francisca Arámbula", "sexo": "Mujer", "edad": "26 años", "anio": 1904, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Quehaceres domésticos", "alfabetismo": "Sabe leer y escribir"}, {"nombre": "MA Refugio Angulo", "sexo": "Mujer", "edad": "7 años", "anio": 1923, "estadoCivil": "", "actividad": "", "alfabetismo": "Solo sabe leer"}, {"nombre": "MA Francisca Angulo", "sexo": "Mujer", "edad": "6 años", "anio": 1924, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "Pascual Angulo", "sexo": "Hombre", "edad": "5 años", "anio": 1925, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "Miguel Angulo", "sexo": "Hombre", "edad": "4 años", "anio": 1926, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "MA Socorro Angulo", "sexo": "Mujer", "edad": "2 años", "anio": 1928, "estadoCivil": "", "actividad": "", "alfabetismo": ""}]}, {"jefe": {"nombre": "MA Teresa Vásquez", "sexo": "Mujer", "edad": "48 años", "anio": 1882, "estadoCivil": "Viudo", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, "integrantes": [{"nombre": "José MA Angulo", "sexo": "Mujer", "edad": "19 años", "anio": 1911, "estadoCivil": "Soltero", "actividad": "Agricultor", "alfabetismo": ""}, {"nombre": "MA Refugio Angulo", "sexo": "Mujer", "edad": "12 años", "anio": 1918, "estadoCivil": "", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "MA Soledad Angulo", "sexo": "Mujer", "edad": "10 años", "anio": 1920, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "MA Guadalupe Angulo", "sexo": "Mujer", "edad": "8 años", "anio": 1922, "estadoCivil": "", "actividad": "", "alfabetismo": ""}]}, {"jefe": {"nombre": "Sabas Angulo", "sexo": "Hombre", "edad": "42 años", "anio": 1888, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Agricultor", "alfabetismo": ""}, "integrantes": [{"nombre": "Tomasa Sepúlveda", "sexo": "Mujer", "edad": "30 años", "anio": 1900, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "Antonio Angulo", "sexo": "Hombre", "edad": "17 años", "anio": 1913, "estadoCivil": "Soltero", "actividad": "Agricultor", "alfabetismo": ""}, {"nombre": "J Refugio Angulo", "sexo": "Hombre", "edad": "12 años", "anio": 1918, "estadoCivil": "", "actividad": "", "alfabetismo": "Sabe leer y escribir"}, {"nombre": "Rosa Angulo", "sexo": "Mujer", "edad": "10 años", "anio": 1920, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "MA Carmen Angulo", "sexo": "Mujer", "edad": "6 años", "anio": 1924, "estadoCivil": "", "actividad": "", "alfabetismo": ""}]}, {"jefe": {"nombre": "Isabel Hernández", "sexo": "Hombre", "edad": "50 años", "anio": 1880, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Agricultor", "alfabetismo": "Sabe leer y escribir"}, "integrantes": [{"nombre": "María Angulo", "sexo": "Mujer", "edad": "50 años", "anio": 1880, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "José Carmen Hernández", "sexo": "Hombre", "edad": "20 años", "anio": 1910, "estadoCivil": "Soltero", "actividad": "Agricultor", "alfabetismo": "Sabe leer y escribir"}, {"nombre": "María Hernández", "sexo": "Mujer", "edad": "25 años", "anio": 1905, "estadoCivil": "Soltero", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "MA Guadalupe Hernández", "sexo": "Mujer", "edad": "18 años", "anio": 1912, "estadoCivil": "Soltero", "actividad": "Quehaceres domésticos", "alfabetismo": "Sabe leer y escribir"}, {"nombre": "MA Soledad Hernández", "sexo": "Mujer", "edad": "14 años", "anio": 1916, "estadoCivil": "Soltero", "actividad": "Quehaceres domésticos", "alfabetismo": "Sabe leer y escribir"}, {"nombre": "MA Consuelo Galván", "sexo": "Mujer", "edad": "2 años", "anio": 1928, "estadoCivil": "", "actividad": "", "alfabetismo": ""}]}, {"jefe": {"nombre": "Ignacio Hernández", "sexo": "Hombre", "edad": "61 años", "anio": 1869, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Agricultor", "alfabetismo": ""}, "integrantes": [{"nombre": "Gertrudis Placencia", "sexo": "Mujer", "edad": "38 años", "anio": 1892, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "J Ángel Hernández", "sexo": "Hombre", "edad": "22 años", "anio": 1908, "estadoCivil": "Soltero", "actividad": "Agricultor", "alfabetismo": ""}, {"nombre": "Hilario Hernández", "sexo": "Hombre", "edad": "12 años", "anio": 1918, "estadoCivil": "", "actividad": "Agricultor", "alfabetismo": ""}, {"nombre": "Demetria Hernández", "sexo": "Mujer", "edad": "12 años", "anio": 1918, "estadoCivil": "", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "Juana Hernández", "sexo": "Mujer", "edad": "14 años", "anio": 1916, "estadoCivil": "Soltero", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "Lucía Hernández", "sexo": "Mujer", "edad": "8 años", "anio": 1922, "estadoCivil": "", "actividad": "", "alfabetismo": ""}]}, {"jefe": {"nombre": "MA Inez González", "sexo": "Mujer", "edad": "30 años", "anio": 1900, "estadoCivil": "Viudo", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, "integrantes": [{"nombre": "J Dolores Hernández", "sexo": "Mujer", "edad": "12 años", "anio": 1918, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "Hilario Hernández", "sexo": "Hombre", "edad": "11 años", "anio": 1919, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "Carlos Hernández", "sexo": "Hombre", "edad": "10 años", "anio": 1920, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "Francisco Hernández", "sexo": "Hombre", "edad": "6 años", "anio": 1924, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "J Ángel Hernández", "sexo": "Hombre", "edad": "8 años", "anio": 1922, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "Pedro Hernández", "sexo": "Hombre", "edad": "4 años", "anio": 1926, "estadoCivil": "", "actividad": "", "alfabetismo": ""}, {"nombre": "MA Refugio Hernández", "sexo": "Mujer", "edad": "2 años", "anio": 1928, "estadoCivil": "", "actividad": "", "alfabetismo": ""}]}, {"jefe": {"nombre": "Feliciano De Soza", "sexo": "Hombre", "edad": "30 años", "anio": 1900, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Agricultor", "alfabetismo": ""}, "integrantes": [{"nombre": "MA Candelaria Sánchez", "sexo": "Mujer", "edad": "24 años", "anio": 1906, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Quehaceres domésticos", "alfabetismo": ""}, {"nombre": "J Francisco De Soza", "sexo": "Hombre", "edad": "1 año", "anio": 1929, "estadoCivil": "", "actividad": "", "alfabetismo": ""}]}, {"jefe": {"nombre": "J Natividad Hernández", "sexo": "Hombre", "edad": "75 años", "anio": 1855, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Agricultor", "alfabetismo": "Sabe leer y escribir"}, "integrantes": [{"nombre": "J Marcelino Hernández", "sexo": "Hombre", "edad": "40 años", "anio": 1890, "estadoCivil": "Soltero", "actividad": "Agricultor", "alfabetismo": "Sabe leer y escribir"}, {"nombre": "J Jesús Hernández", "sexo": "Hombre", "edad": "34 años", "anio": 1896, "estadoCivil": "Soltero", "actividad": "Agricultor", "alfabetismo": "Sabe leer y escribir"}, {"nombre": "MA Leonor Hernández", "sexo": "Mujer", "edad": "60 años", "anio": 1870, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Quehaceres domésticos", "alfabetismo": "Sabe leer y escribir"}, {"nombre": "MA Refugio Hernández", "sexo": "Mujer", "edad": "31 años", "anio": 1899, "estadoCivil": "Soltero", "actividad": "Quehaceres domésticos", "alfabetismo": "Sabe leer y escribir"}, {"nombre": "MA Lucia Hernández", "sexo": "Mujer", "edad": "19 años", "anio": 1911, "estadoCivil": "Soltero", "actividad": "Quehaceres domésticos", "alfabetismo": "Sabe leer y escribir"}, {"nombre": "Pascual Hernández", "sexo": "Hombre", "edad": "25 años", "anio": 1905, "estadoCivil": "Soltero", "actividad": "Agricultor", "alfabetismo": "Sabe leer y escribir"}]}, {"jefe": {"nombre": "Pedro Díaz", "sexo": "Hombre", "edad": "61 años", "anio": 1869, "estadoCivil": "Casado por lo Civil y la Iglesia", "actividad": "Agricultor", "alfabetismo": ""}, "integrantes": []}];
+
+    function construirEtiquetas(persona) {
+      var html = '';
+      if (persona.actividad) {
+        html += `<span class="badge badge-oficio">🛠️ ${persona.actividad}</span>`;
+      }
+      if (persona.alfabetismo) {
+        html += `<span class="badge badge-leer">📖 ${persona.alfabetismo}</span>`;
+      }
+      if (persona.estadoCivil) {
+        html += `<span class="badge badge-civil">${persona.estadoCivil}</span>`;
+      }
+      return html ? `<div>${html}</div>` : '';
+    }
+
+    function limpiarFiltros() {
+      document.getElementById('inputBuscador').value = '';
+      document.getElementById('filtroOficio').value = '';
+      filtrarCenso();
+    }
+
+    function renderizarPorFamilias(familias) {
+      var contenedor = document.getElementById('listaCenso');
+      var bannerCount = document.getElementById('resultCount');
+      contenedor.innerHTML = '';
+
+      var totalPersonasVisibles = familias.reduce(function(acc, f) { return acc + 1 + f.integrantes.length; }, 0);
+      bannerCount.textContent = `Mostrando ${familias.length} familias (${totalPersonasVisibles} personas)`;
+
+      if (familias.length === 0) {
+        contenedor.innerHTML = '<p style="text-align:center; color:#777; font-size:0.9em; margin-top:20px;">No se encontraron coincidencias en Santa Quiteria.</p>';
+        return;
+      }
+
+      familias.forEach(function(fam) {
+        var esHombre = fam.jefe.sexo === "Hombre";
+        var icono = esHombre ? "👨" : "👩";
+        var claseHead = esHombre ? "hombre" : "mujer";
+
+        var htmlFam = `
+          <div class="family-group">
+            <div class="family-head ${claseHead}">
+              ${icono} ${fam.jefe.nombre}
+              <div class="person-meta">${fam.jefe.edad} (Nac. ${fam.jefe.anio}) &bull; Jefe(a) de familia</div>
+              ${construirEtiquetas(fam.jefe)}
+            </div>
+        `;
+
+        fam.integrantes.forEach(function(m) {
+          htmlFam += `
+            <div class="member-item">
+              <strong>&bull; ${m.nombre}</strong> <span style="color:#666;">(${m.edad}, Nac. ${m.anio})</span>
+              ${construirEtiquetas(m)}
+            </div>
+          `;
+        });
+
+        htmlFam += `</div>`;
+        contenedor.innerHTML += htmlFam;
+      });
+    }
+
+    function renderizarPorIndividuos(personasLista, oficioSel) {
+      var contenedor = document.getElementById('listaCenso');
+      var bannerCount = document.getElementById('resultCount');
+      contenedor.innerHTML = '';
+
+      bannerCount.textContent = `${personasLista.length} persona(s) con oficio: ${oficioSel}`;
+
+      if (personasLista.length === 0) {
+        contenedor.innerHTML = '<p style="text-align:center; color:#777; font-size:0.9em; margin-top:20px;">No se encontraron personas con ese oficio.</p>';
+        return;
+      }
+
+      personasLista.forEach(function(item) {
+        var p = item.persona;
+        var icono = p.sexo === "Hombre" ? "👨" : "👩";
+        var rolTexto = item.esJefe ? "Jefe(a) de familia" : `Hogar de ${item.jefeNombre}`;
+
+        contenedor.innerHTML += `
+          <div class="person-card">
+            <div class="person-card-name">${icono} ${p.nombre}</div>
+            <div class="person-card-sub">${p.edad} (Nac. ${p.anio}) &bull; ${rolTexto}</div>
+            ${construirEtiquetas(p)}
+          </div>
+        `;
+      });
+    }
+
+    function filtrarCenso() {
+      var texto = document.getElementById('inputBuscador').value.toLowerCase();
+      var oficio = document.getElementById('filtroOficio').value;
+
+      var hayFiltros = Boolean(texto || oficio);
+      document.getElementById('btnLimpiar').style.display = hayFiltros ? 'inline' : 'none';
+
+      // MODO 1: Si se elige un oficio específico, listar directamente a las PERSONAS que ejercen ese oficio
+      if (oficio) {
+        var personasCoincidentes = [];
+        familiasSantaQuiteria.forEach(function(fam) {
+          var miembros = [{ persona: fam.jefe, esJefe: true }].concat(
+            fam.integrantes.map(function(m) { return { persona: m, esJefe: false }; })
+          );
+
+          miembros.forEach(function(m) {
+            var p = m.persona;
+            var coincideOficio = p.actividad && p.actividad.toLowerCase() === oficio.toLowerCase();
+            var coincideTexto = !texto || (
+              p.nombre.toLowerCase().includes(texto) ||
+              String(p.anio).includes(texto) ||
+              (p.estadoCivil && p.estadoCivil.toLowerCase().includes(texto))
+            );
+
+            if (coincideOficio && coincideTexto) {
+              personasCoincidentes.push({
+                jefeNombre: fam.jefe.nombre,
+                esJefe: m.esJefe,
+                persona: p
+              });
+            }
+          });
+        });
+
+        renderizarPorIndividuos(personasCoincidentes, oficio);
+        return;
+      }
+
+      // MODO 2: Vista agrupada por familias
+      var familiasFiltradas = familiasSantaQuiteria.filter(function(fam) {
+        var personas = [fam.jefe].concat(fam.integrantes);
+
+        return !texto || personas.some(function(p) {
+          return p.nombre.toLowerCase().includes(texto) ||
+                 String(p.anio).includes(texto) ||
+                 (p.actividad && p.actividad.toLowerCase().includes(texto)) ||
+                 (p.estadoCivil && p.estadoCivil.toLowerCase().includes(texto));
+        });
+      });
+
+      renderizarPorFamilias(familiasFiltradas);
+    }
+
+    // 1. Renderizar lista inicial por familias
+    renderizarPorFamilias(familiasSantaQuiteria);
+
+    // 2. Inicializar mapa Leaflet
+    if (typeof L !== 'undefined') {
+      map = L.map('mapa').setView(coordsSantaQuiteria, 15);
+
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Investigación Censo 1930',
+        maxZoom: 18
+      }).addTo(map);
+
+      var marker = L.marker(coordsSantaQuiteria).addTo(map);
+      marker.bindPopup(`
+        <div class="popup-censo">
+          <h3>Ranchería Santa Quiteria</h3>
+          <p><b>Censo 1930:</b> 153 habitantes (30 familias)</p>
+          <p><b>Alfabetismo:</b> 24% (37 de 153 personas)</p>
+          <p><b>Oficios principales:</b> Agricultores (46) y arrieros (4).</p>
+        </div>
+      `).openPopup();
+
+      marker.bindTooltip("Santa Quiteria (1930)", {
+        permanent: true,
+        direction: 'top',
+        className: 'etiqueta-comunidad',
+        offset: [0, -10]
+      });
+
+      setTimeout(function() { map.invalidateSize(); }, 200);
+    }
+  </script>
+
+</body>
+</html>
